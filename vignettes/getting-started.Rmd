@@ -541,12 +541,7 @@ Example: call `CodeSystem/$lookup` directly with `httr2`:
 ```{r fhir-httr2}
 library(httr2)
 
-resp <- request(omophub_fhir_url()) |>
-  req_url_path_append("CodeSystem/$lookup") |>
-  req_url_query(
-    system = "http://snomed.info/sct",
-    code = "44054006"
-  ) |>
+resp <- request(omophub_fhir_lookup_url("http://snomed.info/sct", "44054006")) |>
   req_headers(Authorization = paste("Bearer", Sys.getenv("OMOPHUB_API_KEY"))) |>
   req_perform()
 

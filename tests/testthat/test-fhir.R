@@ -716,9 +716,11 @@ test_that("FHIR releases preserve source versions and optional metadata on every
   coding <- list(system = "http://snomed.info/sct", code = "44054006", version = "native")
   meta <- list(vocab_release = "2024.2", omop_version = "20240830", fhir_id = "omop-v20240830")
   seen <- NULL
+  routes <- character()
   local_mocked_bindings(
     req_perform = function(req) {
       seen <<- req
+      routes <<- c(routes, paste(req$method, req$url))
       structure(list(status_code = 200), class = "httr2_response")
     },
     resp_body_json = function(resp) list(data = mock_fhir_batch(), meta = meta),
@@ -728,21 +730,30 @@ test_that("FHIR releases preserve source versions and optional metadata on every
   expect_null(plain$meta)
   expect_equal(seen$headers[["X-Vocab-Release"]], "2026.2")
   single <- fhir$resolve(system = coding$system, code = coding$code, version = coding$version,
-                         vocab_release = "2024.2", include_meta = TRUE)
+                         vocab_release = "2024.2", include_meta = TRUE, resolution_mode = "exact")
+  expect_equal(seen$body$data$resolution_mode, "exact")
   expect_equal(single$meta, meta)
   expect_null(seen$headers[["X-Vocab-Release"]])
   expect_equal(seen$body$data$version, coding$version)
   expect_equal(seen$body$data$vocab_release, "2024.2")
   batch <- fhir$resolve_batch(list(coding), vocab_release = "20240830",
-                              as_tibble = TRUE, include_meta = TRUE)
+                              as_tibble = TRUE, include_meta = TRUE, resolution_mode = "exact")
+  expect_equal(seen$body$data$resolution_mode, "exact")
   expect_equal(attr(batch, "meta"), meta)
   expect_equal(seen$body$data$codings[[1]]$version, coding$version)
   expect_equal(seen$body$data$vocab_release, "20240830")
   cc <- fhir$resolve_codeable_concept(list(coding), vocab_release = meta$fhir_id,
+                                      resolution_mode = "exact", selection_policy = "contextual",
                                       include_meta = TRUE)
+  expect_equal(routes, paste0(
+    "POST https://api.omophub.com/v1/fhir/resolve",
+    c("", "", "/batch", "/codeable-concept")
+  ))
   expect_equal(cc$meta, meta)
   expect_equal(seen$body$data$coding[[1]]$version, coding$version)
   expect_equal(seen$body$data$vocab_release, meta$fhir_id)
+  expect_equal(seen$body$data$resolution_mode, "exact")
+  expect_equal(seen$body$data$selection_policy, "contextual")
   expect_equal(base$headers[["X-Vocab-Release"]], "2026.2")
 })
 
@@ -753,4 +764,51 @@ test_that("FHIR releases must be single nonempty strings", {
   expect_error(fhir$resolve_batch(list(coding), vocab_release = ""), "vocab_release")
   expect_error(fhir$resolve_codeable_concept(list(coding), vocab_release = c("a", "b")),
                "vocab_release")
+})
+
+test_that("FHIR batch rows keep alternatives, failed lookups and zero targets distinct", {
+  mapped <- mock_fhir_resolution()
+  mapped$resolution$resolution_reason <- "ambiguous_targets"
+  mapped$resolution$alternative_standard_concepts <- list(list(concept_id = 42L))
+  missing <- mock_fhir_resolution()
+  missing$resolution$standard_concept$concept_id <- 0L
+  missing$resolution$resolution_reason <- "no_standard_mapping"
+  failed <- list(error = list(code = "lookup_unavailable", message = "Retry"))
+  rows <- fhir_batch_to_tibble(
+    list(results = list(mapped, missing, failed)),
+    rep(list(mapped$input), 3L)
+  )
+  expect_equal(rows$status, c("resolved", "unmapped", "failed"))
+  expect_equal(rows$resolution_reason,
+               c("ambiguous_targets", "no_standard_mapping", "lookup_unavailable"))
+  expect_equal(rows$alternative_standard_concepts[[1]][[1]]$concept_id, 42L)
+  expect_length(rows$alternative_standard_concepts[[3]], 0L)
+})
+
+test_that("a missing or empty error code cannot remove a failed batch row", {
+  items <- list(list(error = list(code = character(0), message = "Retry")),
+                list(error = list(message = "Failed")))
+  rows <- fhir_batch_to_tibble(list(results = items), list(list(code = "a"), list(code = "b")))
+  expect_equal(rows$source_code, c("a", "b"))
+  expect_equal(rows$status, c("failed", "failed"))
+  expect_equal(rows$status_detail, c("Retry", "Failed"))
+  expect_identical(rows$resolution_reason, c(NA_character_, NA_character_))
+})
+
+test_that("text-only CodeableConcept input requires nonblank text and sends an empty array", {
+  fhir <- FhirResource$new(build_request("https://api.omophub.com/v1", "oh_test"))
+  seen <- NULL
+  local_mocked_bindings(
+    req_perform = function(req) {
+      seen <<- req$body$data
+      structure(list(status_code = 200), class = "httr2_response")
+    },
+    resp_body_json = function(resp) list(data = list()),
+    .package = "httr2"
+  )
+  expect_error(fhir$resolve_codeable_concept(list(), text = "  "))
+  expect_null(seen)
+  fhir$resolve_codeable_concept(list(), text = "example")
+  expect_equal(seen$coding, list())
+  expect_equal(seen$text, "example")
 })

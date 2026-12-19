@@ -25,12 +25,7 @@
 #' \dontrun{
 #' # Use with httr2 to call the $lookup operation directly
 #' library(httr2)
-#' req <- request(omophub_fhir_url()) |>
-#'   req_url_path_append("CodeSystem/$lookup") |>
-#'   req_url_query(
-#'     system = "http://snomed.info/sct",
-#'     code = "44054006"
-#'   ) |>
+#' req <- request(omophub_fhir_lookup_url("http://snomed.info/sct", "44054006")) |>
 #'   req_headers(Authorization = paste("Bearer", Sys.getenv("OMOPHUB_API_KEY")))
 #' resp <- req_perform(req)
 #' }
@@ -38,4 +33,27 @@
 omophub_fhir_url <- function(version = c("r4", "r4b", "r5", "r6")) {
   version <- match.arg(version)
   paste0("https://fhir.omophub.com/fhir/", version)
+}
+
+#' Build a FHIR CodeSystem lookup URL
+#'
+#' Pass the complete URL to `httr2::request()`. Adding the path or query
+#' with httr2 can escape the dollar sign in `$lookup` as `%24lookup`.
+#' Set `X-Vocab-Release` as a request header for historical releases.
+#'
+#' @param system FHIR code system URI.
+#' @param code A single code as a string. Supply the original, unescaped value.
+#' @inheritParams omophub_fhir_url
+#' @returns A URL for a GET request to `CodeSystem/$lookup`.
+#' @examples
+#' omophub_fhir_lookup_url("http://snomed.info/sct", "44054006")
+#' @export
+omophub_fhir_lookup_url <- function(system, code, version = "r4") {
+  checkmate::assert_string(system, min.chars = 1)
+  checkmate::assert_string(code, min.chars = 1)
+  paste0(
+    omophub_fhir_url(version), "/CodeSystem/$lookup?system=",
+    utils::URLencode(system, reserved = TRUE, repeated = TRUE),
+    "&code=", utils::URLencode(code, reserved = TRUE, repeated = TRUE)
+  )
 }

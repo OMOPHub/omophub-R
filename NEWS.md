@@ -1,16 +1,21 @@
-# omophub 1.11.0
+# omophub 1.10.0
 
 ## New Features
 
 * All three FHIR resolvers accept `vocab_release` and `include_meta = TRUE`. The latter includes the served release, OMOP date and FHIR instance ID in the result or the batch tibble's `meta` attribute. Single coding resolution also accepts `version` for the source edition.
 
+* Use `resolution_mode = "exact"` to disable semantic fallback or
+  `selection_policy = "contextual"` to select among CodeableConcept codings.
+  For text-only resolution, pass `coding = list()` with nonblank `text` in legacy mode.
+  Batch tibbles retain resolution reasons and alternative standard concepts.
+
+* `omophub_fhir_lookup_url()` builds a raw FHIR lookup URL. It preserves
+  the literal `$lookup` operation and escapes the system and code separately.
+  The httr2 examples now use this helper to avoid sending `%24lookup`.
+
 ## Bug Fixes
 
 * The client sends `vocab_version` using `X-Vocab-Release` and respects per-request selections. Previously, a historical request could silently return the current mapping.
-
-# omophub 1.10.0
-
-## Bug Fixes
 
 * Batch concept requests preserve JSON arrays for single concept IDs and
   vocabulary filters, including named input vectors. Vocabulary filters must
