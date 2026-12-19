@@ -1,0 +1,39 @@
+R/fhir.R
+  s_9f96a7071da775::t_687f516b0dde49 17,48-51,63-66,69-70,85-86,95,108-110,122-124,134,143-144,160,168-170,179-181,191,201-202,327
+R/request.R
+  s_9f96a7071da775::t_e95cc1226e6fdf 36,77-79,131,143,148-153,173-175
+README.md
+  s_027c2343523788::t_5dbd57e7e8e473 148-157
+man/FhirResource.Rd
+  s_9f96a7071da775::t_4ad402141a238a 31,81-84,109-115,135-137,145,164-168,190-192,200,214-218
+man/perform_post.Rd
+  s_9f96a7071da775::t_50d7be5e5a6fc3 12-13,32-33
+tests/testthat/test-fhir.R
+  s_9f96a7071da775::t_d36ceafd412f91 83,112,143,167,189,212,271,298,326,359,401,434,468,503,527,550,567,594,626,654,684,711-747
+tests/testthat/test-request.R
+  s_9f96a7071da775::t_fe7620f3099d55 47,58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "83f1ddbf48733e9131ae26651b63b4a557080e5f",
+  "prompts": {},
+  "sessions": {
+    "s_027c2343523788": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a289e3-2081-7f60-9c62-eea7f125067f",
+        "model": "unknown"
+      },
+      "human_author": "alex-omophub <alex@omophub.com>"
+    },
+    "s_9f96a7071da775": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a289e3-2081-7f60-9c62-eea7f125067f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "alex-omophub <alex@omophub.com>"
+    }
+  }
+}
