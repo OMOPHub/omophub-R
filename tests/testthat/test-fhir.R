@@ -745,3 +745,12 @@ test_that("FHIR releases preserve source versions and optional metadata on every
   expect_equal(seen$body$data$vocab_release, meta$fhir_id)
   expect_equal(base$headers[["X-Vocab-Release"]], "2026.2")
 })
+
+test_that("FHIR releases must be single nonempty strings", {
+  fhir <- FhirResource$new(build_request("https://api.omophub.com/v1", "oh_test"))
+  coding <- list(code = "A05.1")
+  expect_error(fhir$resolve(code = coding$code, vocab_release = 20240830), "vocab_release")
+  expect_error(fhir$resolve_batch(list(coding), vocab_release = ""), "vocab_release")
+  expect_error(fhir$resolve_codeable_concept(list(coding), vocab_release = c("a", "b")),
+               "vocab_release")
+})

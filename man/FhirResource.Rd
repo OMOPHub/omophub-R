@@ -123,7 +123,7 @@ concept resolves; \code{"sentinel"} returns a \code{concept_id} 0 record instead
 \subsection{Method \code{resolve_batch()}}{
 Batch-resolve up to 100 FHIR Codings.
 
-Failed items are reported inline without failing the batch.
+Unresolved items are reported inline. An incompatible Coding.version can reject the entire batch.
 \subsection{Usage}{
 \if{html}{\out{<div class="r">}}\preformatted{FhirResource$resolve_batch(
   codings,

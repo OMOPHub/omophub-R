@@ -64,6 +64,7 @@ FhirResource <- R6::R6Class(
                        version = NULL,
                        vocab_release = NULL,
                        include_meta = FALSE) {
+      checkmate::assert_string(vocab_release, min.chars = 1, null.ok = TRUE)
       body <- compact_list(
         system = system,
         version = version,
@@ -89,7 +90,7 @@ FhirResource <- R6::R6Class(
     #' @description
     #' Batch-resolve up to 100 FHIR Codings.
     #'
-    #' Failed items are reported inline without failing the batch.
+    #' Unresolved items are reported inline. An incompatible Coding.version can reject the entire batch.
     #'
     #' @param codings A list of coding lists, each with optional elements
     #'   `system`, `code`, `version`, `display`, `vocabulary_id`.
@@ -122,6 +123,7 @@ FhirResource <- R6::R6Class(
                              as_tibble = FALSE,
                              vocab_release = NULL,
                              include_meta = FALSE) {
+      checkmate::assert_string(vocab_release, min.chars = 1, null.ok = TRUE)
       stopifnot(is.list(codings), length(codings) >= 1, length(codings) <= 100)
       if (!all(vapply(codings, is.list, logical(1)))) {
         cli::cli_abort(c(
@@ -179,6 +181,7 @@ FhirResource <- R6::R6Class(
                                         on_unmapped = NULL,
                                         vocab_release = NULL,
                                         include_meta = FALSE) {
+      checkmate::assert_string(vocab_release, min.chars = 1, null.ok = TRUE)
       stopifnot(is.list(coding), length(coding) >= 1, length(coding) <= 20)
       if (!all(vapply(coding, is.list, logical(1)))) {
         cli::cli_abort(c(
