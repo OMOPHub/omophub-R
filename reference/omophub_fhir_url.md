@@ -34,12 +34,7 @@ omophub_fhir_url("r5")
 if (FALSE) { # \dontrun{
 # Use with httr2 to call the $lookup operation directly
 library(httr2)
-req <- request(omophub_fhir_url()) |>
-  req_url_path_append("CodeSystem/$lookup") |>
-  req_url_query(
-    system = "http://snomed.info/sct",
-    code = "44054006"
-  ) |>
+req <- request(omophub_fhir_lookup_url("http://snomed.info/sct", "44054006")) |>
   req_headers(Authorization = paste("Bearer", Sys.getenv("OMOPHUB_API_KEY")))
 resp <- req_perform(req)
 } # }

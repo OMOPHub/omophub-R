@@ -271,6 +271,7 @@ The tibble columns are `source_system`, `source_code`,
 `source_concept_id`, `source_concept_name`, `standard_concept_id`,
 `standard_concept_name`, `standard_vocabulary_id`, `domain_id`,
 `value_as_concept_id`, `value_as_concept_name`, `target_table`,
+`resolution_reason`, `alternative_standard_concepts` (list column),
 `mapping_type`, `similarity_score`, `status`, and `status_detail`.
 Failed rows stay in-place with `status = "failed"` and the API error
 text in `status_detail`; a coding that resolves but has no standard
@@ -342,12 +343,7 @@ directly to OMOPHub’s FHIR endpoint.
 library(httr2)
 
 # Call CodeSystem/$lookup directly against OMOPHub's FHIR endpoint
-resp <- request(omophub_fhir_url()) |>
-  req_url_path_append("CodeSystem/$lookup") |>
-  req_url_query(
-    system = "http://snomed.info/sct",
-    code = "44054006"
-  ) |>
+resp <- request(omophub_fhir_lookup_url("http://snomed.info/sct", "44054006")) |>
   req_headers(Authorization = paste("Bearer", Sys.getenv("OMOPHUB_API_KEY"))) |>
   req_perform()
 
@@ -358,6 +354,12 @@ params <- resp_body_json(resp)
 omophub_fhir_url("r5")
 #> "https://fhir.omophub.com/fhir/r5"
 ```
+
+For raw `CodeSystem/$lookup` responses, find `display` by name and read
+`valueString`. Keep repeated `property` entries. For `vocabulary-id` and
+`invalid-reason`, read `valueString` with `valueCode` as a fallback for
+older servers. For `valid-start-date` and `valid-end-date`, read
+`valueDateTime` with `valueDate` as a fallback.
 
 **When to use which**: Use `client$fhir$resolve()` (or
 [`fhir_resolve()`](https://omophub.github.io/omophub-R/reference/fhir_resolve.md))

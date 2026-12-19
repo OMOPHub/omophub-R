@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">omophub</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -289,7 +289,7 @@
 <span><span class="co">#&gt; 1 E11.9       Type 2 diabetes mellitus    condition_occurrence</span></span>
 <span><span class="co">#&gt; 2 I10         Essential hypertension      condition_occurrence</span></span>
 <span><span class="co">#&gt; 3 J45.909     Asthma                      condition_occurrence</span></span></code></pre></div>
-<p>The tibble columns are <code>source_system</code>, <code>source_code</code>, <code>source_concept_id</code>, <code>source_concept_name</code>, <code>standard_concept_id</code>, <code>standard_concept_name</code>, <code>standard_vocabulary_id</code>, <code>domain_id</code>, <code>value_as_concept_id</code>, <code>value_as_concept_name</code>, <code>target_table</code>, <code>mapping_type</code>, <code>similarity_score</code>, <code>status</code>, and <code>status_detail</code>. Failed rows stay in-place with <code>status = "failed"</code> and the API error text in <code>status_detail</code>; a coding that resolves but has no standard target gets <code>status = "unmapped"</code> (<code>standard_concept_id = 0</code>). The batch summary (<code>total</code> / <code>resolved</code> / <code>failed</code>) is attached as <code>attr(tbl, "summary")</code>.</p>
+<p>The tibble columns are <code>source_system</code>, <code>source_code</code>, <code>source_concept_id</code>, <code>source_concept_name</code>, <code>standard_concept_id</code>, <code>standard_concept_name</code>, <code>standard_vocabulary_id</code>, <code>domain_id</code>, <code>value_as_concept_id</code>, <code>value_as_concept_name</code>, <code>target_table</code>, <code>resolution_reason</code>, <code>alternative_standard_concepts</code> (list column), <code>mapping_type</code>, <code>similarity_score</code>, <code>status</code>, and <code>status_detail</code>. Failed rows stay in-place with <code>status = "failed"</code> and the API error text in <code>status_detail</code>; a coding that resolves but has no standard target gets <code>status = "unmapped"</code> (<code>standard_concept_id = 0</code>). The batch summary (<code>total</code> / <code>resolved</code> / <code>failed</code>) is attached as <code>attr(tbl, "summary")</code>.</p>
 <p>Default <code>as_tibble = FALSE</code> still returns the legacy <code>list(results, summary)</code> shape.</p>
 </div>
 <div class="section level3">
@@ -336,12 +336,7 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://httr2.r-lib.org" class="external-link">httr2</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Call CodeSystem/$lookup directly against OMOPHub's FHIR endpoint</span></span>
-<span><span class="va">resp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://httr2.r-lib.org/reference/request.html" class="external-link">request</a></span><span class="op">(</span><span class="fu"><a href="reference/omophub_fhir_url.html">omophub_fhir_url</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://httr2.r-lib.org/reference/req_url.html" class="external-link">req_url_path_append</a></span><span class="op">(</span><span class="st">"CodeSystem/$lookup"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://httr2.r-lib.org/reference/req_url.html" class="external-link">req_url_query</a></span><span class="op">(</span></span>
-<span>    system <span class="op">=</span> <span class="st">"http://snomed.info/sct"</span>,</span>
-<span>    code <span class="op">=</span> <span class="st">"44054006"</span></span>
-<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span><span class="va">resp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://httr2.r-lib.org/reference/request.html" class="external-link">request</a></span><span class="op">(</span><span class="fu"><a href="reference/omophub_fhir_lookup_url.html">omophub_fhir_lookup_url</a></span><span class="op">(</span><span class="st">"http://snomed.info/sct"</span>, <span class="st">"44054006"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://httr2.r-lib.org/reference/req_headers.html" class="external-link">req_headers</a></span><span class="op">(</span>Authorization <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Bearer"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OMOPHUB_API_KEY"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://httr2.r-lib.org/reference/req_perform.html" class="external-link">req_perform</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -351,6 +346,7 @@
 <span><span class="co"># R5 / R6 endpoints work the same way</span></span>
 <span><span class="fu"><a href="reference/omophub_fhir_url.html">omophub_fhir_url</a></span><span class="op">(</span><span class="st">"r5"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; "https://fhir.omophub.com/fhir/r5"</span></span></code></pre></div>
+<p>For raw <code>CodeSystem/$lookup</code> responses, find <code>display</code> by name and read <code>valueString</code>. Keep repeated <code>property</code> entries. For <code>vocabulary-id</code> and <code>invalid-reason</code>, read <code>valueString</code> with <code>valueCode</code> as a fallback for older servers. For <code>valid-start-date</code> and <code>valid-end-date</code>, read <code>valueDateTime</code> with <code>valueDate</code> as a fallback.</p>
 <p><strong>When to use which</strong>: Use <code>client$fhir$resolve()</code> (or <code><a href="reference/fhir_resolve.html">fhir_resolve()</a></code>) when you want OMOP-enriched answers (standard concept, CDM target table, mapping quality). Use <code><a href="reference/omophub_fhir_url.html">omophub_fhir_url()</a></code> + <code>httr2</code> when you need raw FHIR responses for FHIR-native tooling.</p>
 </div>
 </div>

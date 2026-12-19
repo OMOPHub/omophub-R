@@ -83,7 +83,8 @@ or `display`.
       on_unmapped = NULL,
       version = NULL,
       vocab_release = NULL,
-      include_meta = FALSE
+      include_meta = FALSE,
+      resolution_mode = NULL
     )
 
 #### Arguments
@@ -131,12 +132,17 @@ or `display`.
 
 - `vocab_release`:
 
-  OMOP release alias, date or FHIR ID for this request.
+  OMOP release alias, date or FHIR ID for this request. Takes precedence
+  over the client default `vocab_version`.
 
 - `include_meta`:
 
   Include served release information in `meta` or the `meta` attribute
   of a batch tibble. Defaults to `FALSE`.
+
+- `resolution_mode`:
+
+  Use `"exact"` to disable semantic fallback.
 
 ------------------------------------------------------------------------
 
@@ -158,7 +164,8 @@ reject the entire batch.
       on_unmapped = NULL,
       as_tibble = FALSE,
       vocab_release = NULL,
-      include_meta = FALSE
+      include_meta = FALSE,
+      resolution_mode = NULL
     )
 
 #### Arguments
@@ -200,12 +207,17 @@ reject the entire batch.
 
 - `vocab_release`:
 
-  OMOP release alias, date or FHIR ID for this request.
+  OMOP release alias, date or FHIR ID for this request. Takes precedence
+  over the client default `vocab_version`.
 
 - `include_meta`:
 
   Include served release information in `meta` or the `meta` attribute
   of a batch tibble. Defaults to `FALSE`.
+
+- `resolution_mode`:
+
+  Use `"exact"` to disable semantic fallback.
 
 ------------------------------------------------------------------------
 
@@ -228,7 +240,9 @@ coding resolves.
       include_quality = FALSE,
       on_unmapped = NULL,
       vocab_release = NULL,
-      include_meta = FALSE
+      include_meta = FALSE,
+      resolution_mode = NULL,
+      selection_policy = NULL
     )
 
 #### Arguments
@@ -236,7 +250,9 @@ coding resolves.
 - `coding`:
 
   A list of coding lists, each with `system`, `code`, and optional
-  `version` and `display`.
+  `version` and `display`. Use
+  [`list()`](https://rdrr.io/r/base/list.html) with nonblank `text` for
+  text-only resolution in legacy mode.
 
 - `text`:
 
@@ -264,12 +280,21 @@ coding resolves.
 
 - `vocab_release`:
 
-  OMOP release alias, date or FHIR ID for this request.
+  OMOP release alias, date or FHIR ID for this request. Takes precedence
+  over the client default `vocab_version`.
 
 - `include_meta`:
 
   Include served release information in `meta` or the `meta` attribute
   of a batch tibble. Defaults to `FALSE`.
+
+- `resolution_mode`:
+
+  Use `"exact"` to disable semantic fallback.
+
+- `selection_policy`:
+
+  Use `"contextual"` to rank by context and hierarchy.
 
 ------------------------------------------------------------------------
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">omophub</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.11.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,25 +32,21 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/omopHub/omophub-R/blob/v1.11.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/omopHub/omophub-R/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="1.11.0" id="omophub-1110">omophub 1.11.0<a class="anchor" aria-label="anchor" href="#omophub-1110"></a></h2>
-<div class="section level3">
-<h3 id="new-features-1-11-0">New Features<a class="anchor" aria-label="anchor" href="#new-features-1-11-0"></a></h3>
-<ul><li>All three FHIR resolvers accept <code>vocab_release</code> and <code>include_meta = TRUE</code>. The latter includes the served release, OMOP date and FHIR instance ID in the result or the batch tibble’s <code>meta</code> attribute. Single coding resolution also accepts <code>version</code> for the source edition.</li>
-</ul></div>
-<div class="section level3">
-<h3 id="bug-fixes-1-11-0">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-11-0"></a></h3>
-<ul><li>The client sends <code>vocab_version</code> using <code>X-Vocab-Release</code> and respects per-request selections. Previously, a historical request could silently return the current mapping.</li>
-</ul></div>
-</div>
-    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.10.0" id="omophub-1100">omophub 1.10.0<a class="anchor" aria-label="anchor" href="#omophub-1100"></a></h2>
 <div class="section level3">
+<h3 id="new-features-1-10-0">New Features<a class="anchor" aria-label="anchor" href="#new-features-1-10-0"></a></h3>
+<ul><li><p>All three FHIR resolvers accept <code>vocab_release</code> and <code>include_meta = TRUE</code>. The latter includes the served release, OMOP date and FHIR instance ID in the result or the batch tibble’s <code>meta</code> attribute. Single coding resolution also accepts <code>version</code> for the source edition.</p></li>
+<li><p>Use <code>resolution_mode = "exact"</code> to disable semantic fallback or <code>selection_policy = "contextual"</code> to select among CodeableConcept codings. For text-only resolution, pass <code>coding = list()</code> with nonblank <code>text</code> in legacy mode. Batch tibbles retain resolution reasons and alternative standard concepts.</p></li>
+<li><p><code><a href="../reference/omophub_fhir_lookup_url.html">omophub_fhir_lookup_url()</a></code> builds a raw FHIR lookup URL. It preserves the literal <code>$lookup</code> operation and escapes the system and code separately. The httr2 examples now use this helper to avoid sending <code>%24lookup</code>.</p></li>
+</ul></div>
+<div class="section level3">
 <h3 id="bug-fixes-1-10-0">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-10-0"></a></h3>
-<ul><li><p>Batch concept requests preserve JSON arrays for single concept IDs and vocabulary filters, including named input vectors. Vocabulary filters must contain non-missing strings; invalid filter types are rejected before sending.</p></li>
+<ul><li><p>The client sends <code>vocab_version</code> using <code>X-Vocab-Release</code> and respects per-request selections. Previously, a historical request could silently return the current mapping.</p></li>
+<li><p>Batch concept requests preserve JSON arrays for single concept IDs and vocabulary filters, including named input vectors. Vocabulary filters must contain non-missing strings; invalid filter types are rejected before sending.</p></li>
 <li><p>Recommendations now preserve JSON arrays for single source concepts and single-item relationship, vocabulary, and domain filters. Named vectors also remain arrays. Filters reject missing strings before sending. Boolean flags and pagination values retain their scalar types.</p></li>
 <li><p><code>get_by_code()</code> percent-encodes vocabulary IDs and concept codes as individual path segments, including literal percent sequences and slashes such as ICD-O <code>8032/3</code>, with or without hierarchy, synonym, relationship, or vocabulary-release query options.</p></li>
 <li>

@@ -27,6 +27,8 @@ external FHIR client libraries.
   : Resolve a FHIR CodeableConcept with vocabulary preference
 - [`omophub_fhir_url()`](https://omophub.github.io/omophub-R/reference/omophub_fhir_url.md)
   : OMOPHub FHIR Terminology Service URL
+- [`omophub_fhir_lookup_url()`](https://omophub.github.io/omophub-R/reference/omophub_fhir_lookup_url.md)
+  : Build a FHIR CodeSystem lookup URL
 
 ## Response Classes
 
