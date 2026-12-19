@@ -9,7 +9,8 @@ perform_post(
   endpoint,
   body = NULL,
   query = NULL,
-  preserve_pagination = FALSE
+  preserve_pagination = FALSE,
+  include_meta = FALSE
 )
 }
 \arguments{
@@ -28,6 +29,8 @@ sit in \code{data}, so unwrapping to \code{data} alone leaves the caller with a
 \code{page} argument and no way to know whether another page exists. Added as an
 element rather than changing the return shape, so existing accessors keep
 working.}
+
+\item{include_meta}{Keep response metadata in the returned list.}
 }
 \value{
 Parsed JSON response (unwrapped from \code{data} field if present).

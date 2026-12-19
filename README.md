@@ -145,6 +145,16 @@ for (item in response$results) {
 
 ## FHIR-to-OMOP Resolution
 
+Use `vocab_version` on the client to set the default OMOP release. Pass
+`vocab_release` to any resolver method to override it for one call.
+With `include_meta = TRUE`, `result$meta` contains `vocab_release`, `omop_version`
+and `fhir_id`. For batch tibbles, use `attr(result, "meta")`.
+
+For example, `2024.2`, `20240830` and `omop-v20240830` select the same release.
+The SDK sends the client default in `X-Vocab-Release`. A source `Coding.version`
+must match the edition in that release. A mismatch can reject a whole batch.
+Omit the source version when it is unknown.
+
 Resolve FHIR coded values to OMOP standard concepts in one call:
 
 ```r

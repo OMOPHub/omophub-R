@@ -80,7 +80,7 @@ test_that("fhir$resolve calls correct endpoint with body", {
 
   called_with <- NULL
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       called_with <<- list(path = path, body = body)
       mock_fhir_resolution()
     }
@@ -109,7 +109,7 @@ test_that("fhir resolve methods forward on_unmapped when set", {
 
   called_with <- NULL
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       called_with <<- list(body = body)
       mock_fhir_resolution()
     }
@@ -140,7 +140,7 @@ test_that("fhir$resolve includes recommendation flags when requested", {
 
   called_with <- NULL
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       called_with <<- list(body = body)
       mock_fhir_resolution()
     }
@@ -164,7 +164,7 @@ test_that("fhir$resolve returns resolution data", {
   resource <- FhirResource$new(base_req)
 
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       mock_fhir_resolution()
     }
   )
@@ -186,7 +186,7 @@ test_that("fhir$resolve_batch calls correct endpoint", {
 
   called_with <- NULL
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       called_with <<- list(path = path, body = body)
       mock_fhir_batch()
     }
@@ -209,7 +209,7 @@ test_that("fhir$resolve_batch passes all optional flags", {
 
   called_with <- NULL
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       called_with <<- list(body = body)
       mock_fhir_batch()
     }
@@ -268,7 +268,7 @@ test_that("fhir$resolve_codeable_concept calls correct endpoint", {
 
   called_with <- NULL
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       called_with <<- list(path = path, body = body)
       mock_fhir_codeable_concept()
     }
@@ -295,7 +295,7 @@ test_that("fhir$resolve_codeable_concept passes all optional flags", {
 
   called_with <- NULL
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       called_with <<- list(body = body)
       mock_fhir_codeable_concept()
     }
@@ -323,7 +323,7 @@ test_that("fhir$resolve_codeable_concept includes text fallback", {
 
   called_with <- NULL
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       called_with <<- list(body = body)
       mock_fhir_codeable_concept()
     }
@@ -356,7 +356,7 @@ test_that("resolve_batch returns tibble when as_tibble = TRUE", {
   resource <- FhirResource$new(base_req)
 
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       mock_fhir_batch_mixed()
     }
   )
@@ -398,7 +398,7 @@ test_that("resolve_batch tibble surfaces value_as_concept (Maps to value)", {
   resource <- FhirResource$new(base_req)
 
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       list(
         results = list(list(resolution = list(
           source_concept = list(concept_id = 4222295L, concept_name = "Allergy to penicillin"),
@@ -431,7 +431,7 @@ test_that("resolve_batch tibble flags concept_id 0 as status 'unmapped'", {
   resource <- FhirResource$new(base_req)
 
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       list(
         results = list(list(resolution = list(
           source_concept = list(
@@ -465,7 +465,7 @@ test_that("resolve_batch tibble does not mislabel a missing standard id as 'unma
   resource <- FhirResource$new(base_req)
 
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       list(
         # Malformed/partial resolution: standard_concept present but no
         # concept_id. This must not be folded into the concept_id 0 sentinel.
@@ -500,7 +500,7 @@ test_that("resolve_batch default return is unchanged (list shape)", {
   resource <- FhirResource$new(base_req)
 
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       mock_fhir_batch()
     }
   )
@@ -524,7 +524,7 @@ test_that("fhir_resolve standalone matches R6 method", {
   client_stub <- list(fhir = FhirResource$new(base_req))
 
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       mock_fhir_resolution()
     }
   )
@@ -547,7 +547,7 @@ test_that("fhir_resolve_batch standalone matches R6 method", {
   client_stub <- list(fhir = FhirResource$new(base_req))
 
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       mock_fhir_batch()
     }
   )
@@ -564,7 +564,7 @@ test_that("fhir_resolve_codeable_concept standalone matches R6 method", {
   client_stub <- list(fhir = FhirResource$new(base_req))
 
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       mock_fhir_codeable_concept()
     }
   )
@@ -591,7 +591,7 @@ test_that("resolve_batch(as_tibble = TRUE) handles zero-length error values", {
   resource <- FhirResource$new(base_req)
 
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       list(
         results = list(
           list(error = character(0)),       # empty character vector
@@ -623,7 +623,7 @@ test_that("resolve_batch(as_tibble = TRUE) handles unusual scalar error shapes",
   resource <- FhirResource$new(base_req)
 
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       list(
         results = list(
           list(error = 42L),
@@ -651,7 +651,7 @@ test_that("resolve_batch(as_tibble = TRUE) handles NULL and missing error", {
   resource <- FhirResource$new(base_req)
 
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       list(
         results = list(
           list(input = list(system = "http://snomed.info/sct", code = "a")),
@@ -681,7 +681,7 @@ test_that("resolve_batch(as_tibble = TRUE) extracts message/code from list error
   resource <- FhirResource$new(base_req)
 
   local_mocked_bindings(
-    perform_post = function(req, path, body = NULL, query = NULL) {
+    perform_post = function(req, path, body = NULL, ...) {
       list(
         results = list(
           list(error = list(
@@ -707,4 +707,50 @@ test_that("resolve_batch(as_tibble = TRUE) extracts message/code from list error
   expect_equal(tbl$status_detail[1], "No matching OMOP concept")  # message wins
   expect_equal(tbl$status_detail[2], "vocabulary_restricted")     # code fallback
   expect_equal(tbl$status_detail[3], "just a detail field")       # detail fallback
+})
+
+
+test_that("FHIR releases preserve source versions and optional metadata on every route", {
+  base <- build_request("https://api.omophub.com/v1", "oh_test", vocab_version = "2026.2")
+  fhir <- FhirResource$new(base)
+  coding <- list(system = "http://snomed.info/sct", code = "44054006", version = "native")
+  meta <- list(vocab_release = "2024.2", omop_version = "20240830", fhir_id = "omop-v20240830")
+  seen <- NULL
+  local_mocked_bindings(
+    req_perform = function(req) {
+      seen <<- req
+      structure(list(status_code = 200), class = "httr2_response")
+    },
+    resp_body_json = function(resp) list(data = mock_fhir_batch(), meta = meta),
+    .package = "httr2"
+  )
+  plain <- fhir$resolve(system = coding$system, code = coding$code)
+  expect_null(plain$meta)
+  expect_equal(seen$headers[["X-Vocab-Release"]], "2026.2")
+  single <- fhir$resolve(system = coding$system, code = coding$code, version = coding$version,
+                         vocab_release = "2024.2", include_meta = TRUE)
+  expect_equal(single$meta, meta)
+  expect_null(seen$headers[["X-Vocab-Release"]])
+  expect_equal(seen$body$data$version, coding$version)
+  expect_equal(seen$body$data$vocab_release, "2024.2")
+  batch <- fhir$resolve_batch(list(coding), vocab_release = "20240830",
+                              as_tibble = TRUE, include_meta = TRUE)
+  expect_equal(attr(batch, "meta"), meta)
+  expect_equal(seen$body$data$codings[[1]]$version, coding$version)
+  expect_equal(seen$body$data$vocab_release, "20240830")
+  cc <- fhir$resolve_codeable_concept(list(coding), vocab_release = meta$fhir_id,
+                                      include_meta = TRUE)
+  expect_equal(cc$meta, meta)
+  expect_equal(seen$body$data$coding[[1]]$version, coding$version)
+  expect_equal(seen$body$data$vocab_release, meta$fhir_id)
+  expect_equal(base$headers[["X-Vocab-Release"]], "2026.2")
+})
+
+test_that("FHIR releases must be single nonempty strings", {
+  fhir <- FhirResource$new(build_request("https://api.omophub.com/v1", "oh_test"))
+  coding <- list(code = "A05.1")
+  expect_error(fhir$resolve(code = coding$code, vocab_release = 20240830), "vocab_release")
+  expect_error(fhir$resolve_batch(list(coding), vocab_release = ""), "vocab_release")
+  expect_error(fhir$resolve_codeable_concept(list(coding), vocab_release = c("a", "b")),
+               "vocab_release")
 })
