@@ -81,7 +81,8 @@ or \code{display}.
   on_unmapped = NULL,
   version = NULL,
   vocab_release = NULL,
-  include_meta = FALSE
+  include_meta = FALSE,
+  resolution_mode = NULL
 )}\if{html}{\out{</div>}}
 }
 
@@ -109,10 +110,13 @@ concept resolves; \code{"sentinel"} returns a \code{concept_id} 0 record instead
 
 \item{\code{version}}{Exact source Coding.version within the selected release.}
 
-\item{\code{vocab_release}}{OMOP release alias, date or FHIR ID for this request.}
+\item{\code{vocab_release}}{OMOP release alias, date or FHIR ID for this request.
+Takes precedence over the client default \code{vocab_version}.}
 
 \item{\code{include_meta}}{Include served release information in \code{meta} or the
 \code{meta} attribute of a batch tibble. Defaults to \code{FALSE}.}
+
+\item{\code{resolution_mode}}{Use \code{"exact"} to disable semantic fallback.}
 }
 \if{html}{\out{</div>}}
 }
@@ -134,7 +138,8 @@ Unresolved items are reported inline. An incompatible Coding.version can reject 
   on_unmapped = NULL,
   as_tibble = FALSE,
   vocab_release = NULL,
-  include_meta = FALSE
+  include_meta = FALSE,
+  resolution_mode = NULL
 )}\if{html}{\out{</div>}}
 }
 
@@ -162,10 +167,13 @@ resolution status. The batch \code{summary} (total/resolved/failed)
 is attached as \code{attr(result, "summary")}. Default \code{FALSE}
 keeps the legacy list-shaped return.}
 
-\item{\code{vocab_release}}{OMOP release alias, date or FHIR ID for this request.}
+\item{\code{vocab_release}}{OMOP release alias, date or FHIR ID for this request.
+Takes precedence over the client default \code{vocab_version}.}
 
 \item{\code{include_meta}}{Include served release information in \code{meta} or the
 \code{meta} attribute of a batch tibble. Defaults to \code{FALSE}.}
+
+\item{\code{resolution_mode}}{Use \code{"exact"} to disable semantic fallback.}
 }
 \if{html}{\out{</div>}}
 }
@@ -189,7 +197,9 @@ via semantic search if no coding resolves.
   include_quality = FALSE,
   on_unmapped = NULL,
   vocab_release = NULL,
-  include_meta = FALSE
+  include_meta = FALSE,
+  resolution_mode = NULL,
+  selection_policy = NULL
 )}\if{html}{\out{</div>}}
 }
 
@@ -212,10 +222,15 @@ and optional \code{version} and \code{display}.}
 \item{\code{on_unmapped}}{Optional \code{"error"} (default) / \code{"sentinel"}; see
 \code{resolve()}.}
 
-\item{\code{vocab_release}}{OMOP release alias, date or FHIR ID for this request.}
+\item{\code{vocab_release}}{OMOP release alias, date or FHIR ID for this request.
+Takes precedence over the client default \code{vocab_version}.}
 
 \item{\code{include_meta}}{Include served release information in \code{meta} or the
 \code{meta} attribute of a batch tibble. Defaults to \code{FALSE}.}
+
+\item{\code{resolution_mode}}{Use \code{"exact"} to disable semantic fallback.}
+
+\item{\code{selection_policy}}{Use \code{"contextual"} to rank by context and hierarchy.}
 }
 \if{html}{\out{</div>}}
 }

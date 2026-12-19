@@ -157,12 +157,7 @@ cat("------------------------------------------\n")
 
 api_key <- Sys.getenv("OMOPHUB_API_KEY")
 if (nzchar(api_key)) {
-  resp <- httr2::request(omophub_fhir_url()) |>
-    httr2::req_url_path_append("CodeSystem/$lookup") |>
-    httr2::req_url_query(
-      system = "http://snomed.info/sct",
-      code = "44054006"
-    ) |>
+  resp <- httr2::request(omophub_fhir_lookup_url("http://snomed.info/sct", "44054006")) |>
     httr2::req_headers(Authorization = paste("Bearer", api_key)) |>
     httr2::req_perform()
 

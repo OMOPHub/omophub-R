@@ -47,8 +47,10 @@ FhirResource <- R6::R6Class(
     #'   concept resolves; `"sentinel"` returns a `concept_id` 0 record instead.
     #' @param version Exact source Coding.version within the selected release.
     #' @param vocab_release OMOP release alias, date or FHIR ID for this request.
+    #'   Takes precedence over the client default `vocab_version`.
     #' @param include_meta Include served release information in `meta` or the
     #'   `meta` attribute of a batch tibble. Defaults to `FALSE`.
+    #' @param resolution_mode Use `"exact"` to disable semantic fallback.
     #'
     #' @returns A list with `input` and `resolution` containing source/standard
     #'   concepts, target CDM table, and optional enrichments.
@@ -63,7 +65,8 @@ FhirResource <- R6::R6Class(
                        on_unmapped = NULL,
                        version = NULL,
                        vocab_release = NULL,
-                       include_meta = FALSE) {
+                       include_meta = FALSE,
+                       resolution_mode = NULL) {
       checkmate::assert_string(vocab_release, min.chars = 1, null.ok = TRUE)
       body <- compact_list(
         system = system,
@@ -73,6 +76,7 @@ FhirResource <- R6::R6Class(
         display = display,
         vocabulary_id = vocabulary_id,
         resource_type = resource_type,
+        resolution_mode = resolution_mode,
         on_unmapped = on_unmapped
       )
       if (isTRUE(include_recommendations)) {
@@ -107,8 +111,10 @@ FhirResource <- R6::R6Class(
     #'   is attached as `attr(result, "summary")`. Default `FALSE`
     #'   keeps the legacy list-shaped return.
     #' @param vocab_release OMOP release alias, date or FHIR ID for this request.
+    #'   Takes precedence over the client default `vocab_version`.
     #' @param include_meta Include served release information in `meta` or the
     #'   `meta` attribute of a batch tibble. Defaults to `FALSE`.
+    #' @param resolution_mode Use `"exact"` to disable semantic fallback.
     #'
     #' @returns When `as_tibble = FALSE` (default), a list with `results`
     #'   (per-item) and `summary` (total/resolved/failed). When
@@ -122,7 +128,8 @@ FhirResource <- R6::R6Class(
                              on_unmapped = NULL,
                              as_tibble = FALSE,
                              vocab_release = NULL,
-                             include_meta = FALSE) {
+                             include_meta = FALSE,
+                             resolution_mode = NULL) {
       checkmate::assert_string(vocab_release, min.chars = 1, null.ok = TRUE)
       stopifnot(is.list(codings), length(codings) >= 1, length(codings) <= 100)
       if (!all(vapply(codings, is.list, logical(1)))) {
@@ -140,6 +147,7 @@ FhirResource <- R6::R6Class(
         body$recommendations_limit <- as.integer(recommendations_limit)
       }
       if (isTRUE(include_quality)) body$include_quality <- TRUE
+      if (!is.null(resolution_mode)) body$resolution_mode <- resolution_mode
       if (!is.null(on_unmapped)) body$on_unmapped <- on_unmapped
 
       result <- perform_post(private$.base_req, "fhir/resolve/batch", body = body,
@@ -168,8 +176,11 @@ FhirResource <- R6::R6Class(
     #' @param on_unmapped Optional `"error"` (default) / `"sentinel"`; see
     #'   `resolve()`.
     #' @param vocab_release OMOP release alias, date or FHIR ID for this request.
+    #'   Takes precedence over the client default `vocab_version`.
     #' @param include_meta Include served release information in `meta` or the
     #'   `meta` attribute of a batch tibble. Defaults to `FALSE`.
+    #' @param resolution_mode Use `"exact"` to disable semantic fallback.
+    #' @param selection_policy Use `"contextual"` to rank by context and hierarchy.
     #'
     #' @returns A list with `best_match`, `alternatives`, and `unresolved`.
     resolve_codeable_concept = function(coding,
@@ -180,9 +191,13 @@ FhirResource <- R6::R6Class(
                                         include_quality = FALSE,
                                         on_unmapped = NULL,
                                         vocab_release = NULL,
-                                        include_meta = FALSE) {
+                                        include_meta = FALSE,
+                                        resolution_mode = NULL,
+                                        selection_policy = NULL) {
       checkmate::assert_string(vocab_release, min.chars = 1, null.ok = TRUE)
-      stopifnot(is.list(coding), length(coding) >= 1, length(coding) <= 20)
+      checkmate::assert_string(text, null.ok = TRUE)
+      has_text <- !is.null(text) && nzchar(trimws(text))
+      stopifnot(is.list(coding), (length(coding) >= 1 || has_text), length(coding) <= 20)
       if (!all(vapply(coding, is.list, logical(1)))) {
         cli::cli_abort(c(
           "{.arg coding} must be a list of coding lists.",
@@ -192,6 +207,7 @@ FhirResource <- R6::R6Class(
       }
 
       body <- compact_list(coding = coding, vocab_release = vocab_release)
+      if (!is.null(selection_policy)) body$selection_policy <- selection_policy
       if (!is.null(text)) body$text <- text
       if (!is.null(resource_type)) body$resource_type <- resource_type
       if (isTRUE(include_recommendations)) {
@@ -199,6 +215,7 @@ FhirResource <- R6::R6Class(
         body$recommendations_limit <- as.integer(recommendations_limit)
       }
       if (isTRUE(include_quality)) body$include_quality <- TRUE
+      if (!is.null(resolution_mode)) body$resolution_mode <- resolution_mode
       if (!is.null(on_unmapped)) body$on_unmapped <- on_unmapped
 
       perform_post(private$.base_req, "fhir/resolve/codeable-concept", body = body,
@@ -278,6 +295,8 @@ fhir_batch_to_tibble <- function(result, codings) {
         value_as_concept_id = NA_integer_,
         value_as_concept_name = NA_character_,
         target_table = NA_character_,
+        resolution_reason = if (is.list(item$error)) item$error$code %||% NA_character_ else NA_character_,
+        alternative_standard_concepts = list(list()),
         mapping_type = NA_character_,
         similarity_score = NA_real_,
         status = "failed",
@@ -313,6 +332,8 @@ fhir_batch_to_tibble <- function(result, codings) {
       value_as_concept_id = val$concept_id %||% NA_integer_,
       value_as_concept_name = val$concept_name %||% NA_character_,
       target_table = resolution$target_table %||% NA_character_,
+      resolution_reason = resolution$resolution_reason %||% NA_character_,
+      alternative_standard_concepts = list(resolution$alternative_standard_concepts %||% list()),
       mapping_type = resolution$mapping_type %||% NA_character_,
       similarity_score = resolution$similarity_score %||% NA_real_,
       status = if (unmapped) "unmapped" else "resolved",

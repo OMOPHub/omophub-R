@@ -33,6 +33,7 @@ reference:
       - fhir_resolve_batch
       - fhir_resolve_codeable_concept
       - omophub_fhir_url
+      - omophub_fhir_lookup_url
 
   - title: Response Classes
     desc: S3 classes for API responses

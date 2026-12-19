@@ -293,12 +293,7 @@ When you need raw FHIR `Parameters` / `Bundle` responses instead of the Concept 
 library(httr2)
 
 # Call CodeSystem/$lookup directly against OMOPHub's FHIR endpoint
-resp <- request(omophub_fhir_url()) |>
-  req_url_path_append("CodeSystem/$lookup") |>
-  req_url_query(
-    system = "http://snomed.info/sct",
-    code = "44054006"
-  ) |>
+resp <- request(omophub_fhir_lookup_url("http://snomed.info/sct", "44054006")) |>
   req_headers(Authorization = paste("Bearer", Sys.getenv("OMOPHUB_API_KEY"))) |>
   req_perform()
 
@@ -309,6 +304,12 @@ params <- resp_body_json(resp)
 omophub_fhir_url("r5")
 #> "https://fhir.omophub.com/fhir/r5"
 ```
+
+For raw `CodeSystem/$lookup` responses, find `display` by name and read
+`valueString`. Keep repeated `property` entries. For `vocabulary-id` and
+`invalid-reason`, read `valueString` with `valueCode` as a fallback for older
+servers. For `valid-start-date` and `valid-end-date`, read `valueDateTime`
+with `valueDate` as a fallback.
 
 **When to use which**: Use `client$fhir$resolve()` (or `fhir_resolve()`) when you want OMOP-enriched answers (standard concept, CDM target table, mapping quality). Use `omophub_fhir_url()` + `httr2` when you need raw FHIR responses for FHIR-native tooling.
 
