@@ -1,5 +1,21 @@
 # Changelog
 
+## omophub 1.11.0
+
+### New Features
+
+- All three FHIR resolvers accept `vocab_release` and
+  `include_meta = TRUE`. The latter includes the served release, OMOP
+  date and FHIR instance ID in the result or the batch tibble’s `meta`
+  attribute. Single coding resolution also accepts `version` for the
+  source edition.
+
+### Bug Fixes
+
+- The client sends `vocab_version` using `X-Vocab-Release` and respects
+  per-request selections. Previously, a historical request could
+  silently return the current mapping.
+
 ## omophub 1.10.0
 
 ### Bug Fixes

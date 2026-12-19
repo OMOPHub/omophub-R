@@ -10,7 +10,8 @@ perform_post(
   endpoint,
   body = NULL,
   query = NULL,
-  preserve_pagination = FALSE
+  preserve_pagination = FALSE,
+  include_meta = FALSE
 )
 ```
 
@@ -41,6 +42,10 @@ perform_post(
   and no way to know whether another page exists. Added as an element
   rather than changing the return shape, so existing accessors keep
   working.
+
+- include_meta:
+
+  Keep response metadata in the returned list.
 
 ## Value
 

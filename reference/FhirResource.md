@@ -27,7 +27,7 @@ Access via the `fhir` active binding on an `OMOPHubClient`:
       code = "44054006",
       resource_type = "Condition"
     )
-    result$data$resolution$target_table
+    result$resolution$target_table
     # "condition_occurrence"
 
 ## Methods
@@ -80,7 +80,10 @@ or `display`.
       include_recommendations = FALSE,
       recommendations_limit = 5L,
       include_quality = FALSE,
-      on_unmapped = NULL
+      on_unmapped = NULL,
+      version = NULL,
+      vocab_release = NULL,
+      include_meta = FALSE
     )
 
 #### Arguments
@@ -122,13 +125,27 @@ or `display`.
   Optional. `"error"` (default) returns a 404 when no concept resolves;
   `"sentinel"` returns a `concept_id` 0 record instead.
 
+- `version`:
+
+  Exact source Coding.version within the selected release.
+
+- `vocab_release`:
+
+  OMOP release alias, date or FHIR ID for this request.
+
+- `include_meta`:
+
+  Include served release information in `meta` or the `meta` attribute
+  of a batch tibble. Defaults to `FALSE`.
+
 ------------------------------------------------------------------------
 
 ### Method `resolve_batch()`
 
 Batch-resolve up to 100 FHIR Codings.
 
-Failed items are reported inline without failing the batch.
+Unresolved items are reported inline. An incompatible Coding.version can
+reject the entire batch.
 
 #### Usage
 
@@ -139,7 +156,9 @@ Failed items are reported inline without failing the batch.
       recommendations_limit = 5L,
       include_quality = FALSE,
       on_unmapped = NULL,
-      as_tibble = FALSE
+      as_tibble = FALSE,
+      vocab_release = NULL,
+      include_meta = FALSE
     )
 
 #### Arguments
@@ -147,7 +166,7 @@ Failed items are reported inline without failing the batch.
 - `codings`:
 
   A list of coding lists, each with optional elements `system`, `code`,
-  `display`, `vocabulary_id`.
+  `version`, `display`, `vocabulary_id`.
 
 - `resource_type`:
 
@@ -179,6 +198,15 @@ Failed items are reported inline without failing the batch.
   `attr(result, "summary")`. Default `FALSE` keeps the legacy
   list-shaped return.
 
+- `vocab_release`:
+
+  OMOP release alias, date or FHIR ID for this request.
+
+- `include_meta`:
+
+  Include served release information in `meta` or the `meta` attribute
+  of a batch tibble. Defaults to `FALSE`.
+
 ------------------------------------------------------------------------
 
 ### Method `resolve_codeable_concept()`
@@ -198,7 +226,9 @@ coding resolves.
       include_recommendations = FALSE,
       recommendations_limit = 5L,
       include_quality = FALSE,
-      on_unmapped = NULL
+      on_unmapped = NULL,
+      vocab_release = NULL,
+      include_meta = FALSE
     )
 
 #### Arguments
@@ -206,7 +236,7 @@ coding resolves.
 - `coding`:
 
   A list of coding lists, each with `system`, `code`, and optional
-  `display`.
+  `version` and `display`.
 
 - `text`:
 
@@ -231,6 +261,15 @@ coding resolves.
 - `on_unmapped`:
 
   Optional `"error"` (default) / `"sentinel"`; see `resolve()`.
+
+- `vocab_release`:
+
+  OMOP release alias, date or FHIR ID for this request.
+
+- `include_meta`:
+
+  Include served release information in `meta` or the `meta` attribute
+  of a batch tibble. Defaults to `FALSE`.
 
 ------------------------------------------------------------------------
 
