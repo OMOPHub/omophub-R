@@ -1,0 +1,23 @@
+R/fhir.R
+  s_027c2343523788::t_ee96ac829e2cd5 67,93,126,184
+man/FhirResource.Rd
+  s_027c2343523788::t_4684db482afbe4 126
+tests/testthat/test-fhir.R
+  s_027c2343523788::t_23ed6589a91049 748-756
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "24e88aaf1aaff82c88fa418e52bd708bf34e75b6",
+  "prompts": {},
+  "sessions": {
+    "s_027c2343523788": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a289e3-2081-7f60-9c62-eea7f125067f",
+        "model": "unknown"
+      },
+      "human_author": "alex-omophub <alex@omophub.com>"
+    }
+  }
+}
