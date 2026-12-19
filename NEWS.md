@@ -6,6 +6,7 @@
 
 * Use `resolution_mode = "exact"` to disable semantic fallback or
   `selection_policy = "contextual"` to select among CodeableConcept codings.
+  For text-only resolution, pass `coding = list()` with nonblank `text` in legacy mode.
   Batch tibbles retain resolution reasons and alternative standard concepts.
 
 * `omophub_fhir_lookup_url()` builds a raw FHIR lookup URL. It preserves

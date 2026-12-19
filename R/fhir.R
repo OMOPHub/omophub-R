@@ -168,6 +168,7 @@ FhirResource <- R6::R6Class(
     #'
     #' @param coding A list of coding lists, each with `system`, `code`,
     #'   and optional `version` and `display`.
+    #'   Use `list()` with nonblank `text` for text-only resolution in legacy mode.
     #' @param text Optional CodeableConcept.text for semantic fallback.
     #' @param resource_type FHIR resource type.
     #' @param include_recommendations Logical. Default `FALSE`.
@@ -295,7 +296,7 @@ fhir_batch_to_tibble <- function(result, codings) {
         value_as_concept_id = NA_integer_,
         value_as_concept_name = NA_character_,
         target_table = NA_character_,
-        resolution_reason = if (is.list(item$error)) item$error$code %||% NA_character_ else NA_character_,
+        resolution_reason = if (is.list(item$error)) error_to_string(item$error$code) else NA_character_,
         alternative_standard_concepts = list(list()),
         mapping_type = NA_character_,
         similarity_score = NA_real_,

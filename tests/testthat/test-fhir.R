@@ -730,13 +730,15 @@ test_that("FHIR releases preserve source versions and optional metadata on every
   expect_null(plain$meta)
   expect_equal(seen$headers[["X-Vocab-Release"]], "2026.2")
   single <- fhir$resolve(system = coding$system, code = coding$code, version = coding$version,
-                         vocab_release = "2024.2", include_meta = TRUE)
+                         vocab_release = "2024.2", include_meta = TRUE, resolution_mode = "exact")
+  expect_equal(seen$body$data$resolution_mode, "exact")
   expect_equal(single$meta, meta)
   expect_null(seen$headers[["X-Vocab-Release"]])
   expect_equal(seen$body$data$version, coding$version)
   expect_equal(seen$body$data$vocab_release, "2024.2")
   batch <- fhir$resolve_batch(list(coding), vocab_release = "20240830",
-                              as_tibble = TRUE, include_meta = TRUE)
+                              as_tibble = TRUE, include_meta = TRUE, resolution_mode = "exact")
+  expect_equal(seen$body$data$resolution_mode, "exact")
   expect_equal(attr(batch, "meta"), meta)
   expect_equal(seen$body$data$codings[[1]]$version, coding$version)
   expect_equal(seen$body$data$vocab_release, "20240830")
@@ -781,4 +783,32 @@ test_that("FHIR batch rows keep alternatives, failed lookups and zero targets di
                c("ambiguous_targets", "no_standard_mapping", "lookup_unavailable"))
   expect_equal(rows$alternative_standard_concepts[[1]][[1]]$concept_id, 42L)
   expect_length(rows$alternative_standard_concepts[[3]], 0L)
+})
+
+test_that("a missing or empty error code cannot remove a failed batch row", {
+  items <- list(list(error = list(code = character(0), message = "Retry")),
+                list(error = list(message = "Failed")))
+  rows <- fhir_batch_to_tibble(list(results = items), list(list(code = "a"), list(code = "b")))
+  expect_equal(rows$source_code, c("a", "b"))
+  expect_equal(rows$status, c("failed", "failed"))
+  expect_equal(rows$status_detail, c("Retry", "Failed"))
+  expect_identical(rows$resolution_reason, c(NA_character_, NA_character_))
+})
+
+test_that("text-only CodeableConcept input requires nonblank text and sends an empty array", {
+  fhir <- FhirResource$new(build_request("https://api.omophub.com/v1", "oh_test"))
+  seen <- NULL
+  local_mocked_bindings(
+    req_perform = function(req) {
+      seen <<- req$body$data
+      structure(list(status_code = 200), class = "httr2_response")
+    },
+    resp_body_json = function(resp) list(data = list()),
+    .package = "httr2"
+  )
+  expect_error(fhir$resolve_codeable_concept(list(), text = "  "))
+  expect_null(seen)
+  fhir$resolve_codeable_concept(list(), text = "example")
+  expect_equal(seen$coding, list())
+  expect_equal(seen$text, "example")
 })
