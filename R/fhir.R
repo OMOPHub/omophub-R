@@ -14,7 +14,7 @@
 #'   code = "44054006",
 #'   resource_type = "Condition"
 #' )
-#' result$data$resolution$target_table
+#' result$resolution$target_table
 #' # "condition_occurrence"
 #' ```
 #'
@@ -45,6 +45,10 @@ FhirResource <- R6::R6Class(
     #' @param include_quality Logical. Include mapping quality signal. Default `FALSE`.
     #' @param on_unmapped Optional. `"error"` (default) returns a 404 when no
     #'   concept resolves; `"sentinel"` returns a `concept_id` 0 record instead.
+    #' @param version Exact source Coding.version within the selected release.
+    #' @param vocab_release OMOP release alias, date or FHIR ID for this request.
+    #' @param include_meta Include served release information in `meta` or the
+    #'   `meta` attribute of a batch tibble. Defaults to `FALSE`.
     #'
     #' @returns A list with `input` and `resolution` containing source/standard
     #'   concepts, target CDM table, and optional enrichments.
@@ -56,9 +60,14 @@ FhirResource <- R6::R6Class(
                        include_recommendations = FALSE,
                        recommendations_limit = 5L,
                        include_quality = FALSE,
-                       on_unmapped = NULL) {
+                       on_unmapped = NULL,
+                       version = NULL,
+                       vocab_release = NULL,
+                       include_meta = FALSE) {
       body <- compact_list(
         system = system,
+        version = version,
+        vocab_release = vocab_release,
         code = code,
         display = display,
         vocabulary_id = vocabulary_id,
@@ -73,7 +82,8 @@ FhirResource <- R6::R6Class(
         body$include_quality <- TRUE
       }
 
-      perform_post(private$.base_req, "fhir/resolve", body = body)
+      perform_post(private$.base_req, "fhir/resolve", body = body,
+                   include_meta = include_meta)
     },
 
     #' @description
@@ -82,7 +92,7 @@ FhirResource <- R6::R6Class(
     #' Failed items are reported inline without failing the batch.
     #'
     #' @param codings A list of coding lists, each with optional elements
-    #'   `system`, `code`, `display`, `vocabulary_id`.
+    #'   `system`, `code`, `version`, `display`, `vocabulary_id`.
     #' @param resource_type FHIR resource type applied to all codings.
     #' @param include_recommendations Logical. Default `FALSE`.
     #' @param recommendations_limit Integer. Default `5L`.
@@ -95,6 +105,9 @@ FhirResource <- R6::R6Class(
     #'   resolution status. The batch `summary` (total/resolved/failed)
     #'   is attached as `attr(result, "summary")`. Default `FALSE`
     #'   keeps the legacy list-shaped return.
+    #' @param vocab_release OMOP release alias, date or FHIR ID for this request.
+    #' @param include_meta Include served release information in `meta` or the
+    #'   `meta` attribute of a batch tibble. Defaults to `FALSE`.
     #'
     #' @returns When `as_tibble = FALSE` (default), a list with `results`
     #'   (per-item) and `summary` (total/resolved/failed). When
@@ -106,7 +119,9 @@ FhirResource <- R6::R6Class(
                              recommendations_limit = 5L,
                              include_quality = FALSE,
                              on_unmapped = NULL,
-                             as_tibble = FALSE) {
+                             as_tibble = FALSE,
+                             vocab_release = NULL,
+                             include_meta = FALSE) {
       stopifnot(is.list(codings), length(codings) >= 1, length(codings) <= 100)
       if (!all(vapply(codings, is.list, logical(1)))) {
         cli::cli_abort(c(
@@ -116,7 +131,7 @@ FhirResource <- R6::R6Class(
         ))
       }
 
-      body <- list(codings = codings)
+      body <- compact_list(codings = codings, vocab_release = vocab_release)
       if (!is.null(resource_type)) body$resource_type <- resource_type
       if (isTRUE(include_recommendations)) {
         body$include_recommendations <- TRUE
@@ -125,7 +140,8 @@ FhirResource <- R6::R6Class(
       if (isTRUE(include_quality)) body$include_quality <- TRUE
       if (!is.null(on_unmapped)) body$on_unmapped <- on_unmapped
 
-      result <- perform_post(private$.base_req, "fhir/resolve/batch", body = body)
+      result <- perform_post(private$.base_req, "fhir/resolve/batch", body = body,
+                             include_meta = include_meta)
 
       if (isTRUE(as_tibble)) {
         return(fhir_batch_to_tibble(result, codings))
@@ -141,7 +157,7 @@ FhirResource <- R6::R6Class(
     #' via semantic search if no coding resolves.
     #'
     #' @param coding A list of coding lists, each with `system`, `code`,
-    #'   and optional `display`.
+    #'   and optional `version` and `display`.
     #' @param text Optional CodeableConcept.text for semantic fallback.
     #' @param resource_type FHIR resource type.
     #' @param include_recommendations Logical. Default `FALSE`.
@@ -149,6 +165,9 @@ FhirResource <- R6::R6Class(
     #' @param include_quality Logical. Default `FALSE`.
     #' @param on_unmapped Optional `"error"` (default) / `"sentinel"`; see
     #'   `resolve()`.
+    #' @param vocab_release OMOP release alias, date or FHIR ID for this request.
+    #' @param include_meta Include served release information in `meta` or the
+    #'   `meta` attribute of a batch tibble. Defaults to `FALSE`.
     #'
     #' @returns A list with `best_match`, `alternatives`, and `unresolved`.
     resolve_codeable_concept = function(coding,
@@ -157,7 +176,9 @@ FhirResource <- R6::R6Class(
                                         include_recommendations = FALSE,
                                         recommendations_limit = 5L,
                                         include_quality = FALSE,
-                                        on_unmapped = NULL) {
+                                        on_unmapped = NULL,
+                                        vocab_release = NULL,
+                                        include_meta = FALSE) {
       stopifnot(is.list(coding), length(coding) >= 1, length(coding) <= 20)
       if (!all(vapply(coding, is.list, logical(1)))) {
         cli::cli_abort(c(
@@ -167,7 +188,7 @@ FhirResource <- R6::R6Class(
         ))
       }
 
-      body <- list(coding = coding)
+      body <- compact_list(coding = coding, vocab_release = vocab_release)
       if (!is.null(text)) body$text <- text
       if (!is.null(resource_type)) body$resource_type <- resource_type
       if (isTRUE(include_recommendations)) {
@@ -177,7 +198,8 @@ FhirResource <- R6::R6Class(
       if (isTRUE(include_quality)) body$include_quality <- TRUE
       if (!is.null(on_unmapped)) body$on_unmapped <- on_unmapped
 
-      perform_post(private$.base_req, "fhir/resolve/codeable-concept", body = body)
+      perform_post(private$.base_req, "fhir/resolve/codeable-concept", body = body,
+                   include_meta = include_meta)
     }
   ),
   private = list(
@@ -302,6 +324,7 @@ fhir_batch_to_tibble <- function(result, codings) {
   rows <- lapply(seq_len(n), make_row)
   tbl <- do.call(rbind, rows)
   attr(tbl, "summary") <- result$summary
+  if (!is.null(result$meta)) attr(tbl, "meta") <- result$meta
   tbl
 }
 

@@ -28,7 +28,7 @@ result <- client$fhir$resolve(
   code = "44054006",
   resource_type = "Condition"
 )
-result$data$resolution$target_table
+result$resolution$target_table
 # "condition_occurrence"
 }\if{html}{\out{</div>}}
 }
@@ -78,7 +78,10 @@ or \code{display}.
   include_recommendations = FALSE,
   recommendations_limit = 5L,
   include_quality = FALSE,
-  on_unmapped = NULL
+  on_unmapped = NULL,
+  version = NULL,
+  vocab_release = NULL,
+  include_meta = FALSE
 )}\if{html}{\out{</div>}}
 }
 
@@ -103,6 +106,13 @@ or \code{display}.
 
 \item{\code{on_unmapped}}{Optional. \code{"error"} (default) returns a 404 when no
 concept resolves; \code{"sentinel"} returns a \code{concept_id} 0 record instead.}
+
+\item{\code{version}}{Exact source Coding.version within the selected release.}
+
+\item{\code{vocab_release}}{OMOP release alias, date or FHIR ID for this request.}
+
+\item{\code{include_meta}}{Include served release information in \code{meta} or the
+\code{meta} attribute of a batch tibble. Defaults to \code{FALSE}.}
 }
 \if{html}{\out{</div>}}
 }
@@ -122,7 +132,9 @@ Failed items are reported inline without failing the batch.
   recommendations_limit = 5L,
   include_quality = FALSE,
   on_unmapped = NULL,
-  as_tibble = FALSE
+  as_tibble = FALSE,
+  vocab_release = NULL,
+  include_meta = FALSE
 )}\if{html}{\out{</div>}}
 }
 
@@ -130,7 +142,7 @@ Failed items are reported inline without failing the batch.
 \if{html}{\out{<div class="arguments">}}
 \describe{
 \item{\code{codings}}{A list of coding lists, each with optional elements
-\code{system}, \code{code}, \code{display}, \code{vocabulary_id}.}
+\code{system}, \code{code}, \code{version}, \code{display}, \code{vocabulary_id}.}
 
 \item{\code{resource_type}}{FHIR resource type applied to all codings.}
 
@@ -149,6 +161,11 @@ concept, standard concept, target CDM table, mapping type, and
 resolution status. The batch \code{summary} (total/resolved/failed)
 is attached as \code{attr(result, "summary")}. Default \code{FALSE}
 keeps the legacy list-shaped return.}
+
+\item{\code{vocab_release}}{OMOP release alias, date or FHIR ID for this request.}
+
+\item{\code{include_meta}}{Include served release information in \code{meta} or the
+\code{meta} attribute of a batch tibble. Defaults to \code{FALSE}.}
 }
 \if{html}{\out{</div>}}
 }
@@ -170,7 +187,9 @@ via semantic search if no coding resolves.
   include_recommendations = FALSE,
   recommendations_limit = 5L,
   include_quality = FALSE,
-  on_unmapped = NULL
+  on_unmapped = NULL,
+  vocab_release = NULL,
+  include_meta = FALSE
 )}\if{html}{\out{</div>}}
 }
 
@@ -178,7 +197,7 @@ via semantic search if no coding resolves.
 \if{html}{\out{<div class="arguments">}}
 \describe{
 \item{\code{coding}}{A list of coding lists, each with \code{system}, \code{code},
-and optional \code{display}.}
+and optional \code{version} and \code{display}.}
 
 \item{\code{text}}{Optional CodeableConcept.text for semantic fallback.}
 
@@ -192,6 +211,11 @@ and optional \code{display}.}
 
 \item{\code{on_unmapped}}{Optional \code{"error"} (default) / \code{"sentinel"}; see
 \code{resolve()}.}
+
+\item{\code{vocab_release}}{OMOP release alias, date or FHIR ID for this request.}
+
+\item{\code{include_meta}}{Include served release information in \code{meta} or the
+\code{meta} attribute of a batch tibble. Defaults to \code{FALSE}.}
 }
 \if{html}{\out{</div>}}
 }

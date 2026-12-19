@@ -44,7 +44,7 @@ test_that("build_request adds vocab_version header when specified", {
   )
 
   headers_list <- as.list(req$headers)
-  expect_equal(headers_list$`X-Vocabulary-Version`, "2025.1")
+  expect_equal(headers_list$`X-Vocab-Release`, "2025.1")
 })
 
 test_that("build_request does not add vocab_version header when NULL", {
@@ -55,7 +55,7 @@ test_that("build_request does not add vocab_version header when NULL", {
   )
 
   headers_list <- as.list(req$headers)
-  expect_null(headers_list$`X-Vocabulary-Version`)
+  expect_null(headers_list$`X-Vocab-Release`)
 })
 
 test_that("build_request configures timeout", {

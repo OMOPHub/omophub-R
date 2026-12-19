@@ -33,7 +33,7 @@ build_request <- function(base_url, api_key, timeout = 30, max_retries = 3,
 
   # Add vocabulary version header if specified
   if (!is.null(vocab_version)) {
-    req <- httr2::req_headers(req, "X-Vocabulary-Version" = vocab_version)
+    req <- httr2::req_headers(req, "X-Vocab-Release" = vocab_version)
   }
 
   req
@@ -74,6 +74,9 @@ perform_request <- function(req, endpoint, call = rlang::caller_env()) {
 perform_get <- function(base_req, endpoint, query = NULL,
                         endpoint_encoded = FALSE) {
   req <- base_req
+  if (!is.null(query[["vocab_release"]])) {
+    req <- httr2::req_headers(req, "X-Vocab-Release" = NULL)
+  }
   if (!isTRUE(endpoint_encoded)) {
     req <- httr2::req_url_path_append(req, endpoint)
   }
@@ -125,6 +128,7 @@ perform_get <- function(base_req, endpoint, query = NULL,
 #' @param endpoint API endpoint path.
 #' @param body Named list for JSON body.
 #' @param query Named list of query parameters.
+#' @param include_meta Keep response metadata in the returned list.
 #' @param preserve_pagination If `TRUE`, copy `meta$pagination` from the
 #'   response envelope onto the returned list as a `pagination` element.
 #'   Paginated POST endpoints carry their pagination in `meta` while the results
@@ -136,10 +140,16 @@ perform_get <- function(base_req, endpoint, query = NULL,
 #' @returns Parsed JSON response (unwrapped from `data` field if present).
 #' @keywords internal
 perform_post <- function(base_req, endpoint, body = NULL, query = NULL,
-                         preserve_pagination = FALSE) {
+                         preserve_pagination = FALSE, include_meta = FALSE) {
   req <- base_req |>
     httr2::req_url_path_append(endpoint) |>
     httr2::req_method("POST")
+
+  # Do not let the client default shadow an explicit request selector.
+  if (!is.null(query[["vocab_release"]]) ||
+      (startsWith(endpoint, "fhir/resolve") && !is.null(body[["vocab_release"]]))) {
+    req <- httr2::req_headers(req, "X-Vocab-Release" = NULL)
+  }
 
   # Add query parameters, removing NULLs
   if (!is.null(query)) {
@@ -160,6 +170,9 @@ perform_post <- function(base_req, endpoint, body = NULL, query = NULL,
 
   # Unwrap data field if present (matching Python SDK behavior)
   if (is.list(resp_body) && "data" %in% names(resp_body)) {
+    if (isTRUE(include_meta) && is.list(resp_body$data)) {
+      resp_body$data$meta <- resp_body$meta
+    }
     if (isTRUE(preserve_pagination)) {
       pagination <- resp_body$meta$pagination
       if (!is.null(pagination)) {
