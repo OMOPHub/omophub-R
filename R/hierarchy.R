@@ -55,7 +55,7 @@ HierarchyResource <- R6::R6Class(
       if (!is.null(relationship_types)) {
         params$relationship_types <- join_params(relationship_types)
       }
-      if (isTRUE(include_invalid)) {
+      if (checkmate::assert_flag(include_invalid)) {
         params$include_invalid <- "true"
       }
 
@@ -106,13 +106,13 @@ HierarchyResource <- R6::R6Class(
       if (!is.null(relationship_types)) {
         params$relationship_types <- join_params(relationship_types)
       }
-      if (isTRUE(include_paths)) {
+      if (checkmate::assert_flag(include_paths)) {
         params$include_paths <- "true"
       }
-      if (isTRUE(include_distance)) {
+      if (checkmate::assert_flag(include_distance)) {
         params$include_distance <- "true"
       }
-      if (isTRUE(include_invalid)) {
+      if (checkmate::assert_flag(include_invalid)) {
         params$include_invalid <- "true"
       }
 
@@ -163,13 +163,13 @@ HierarchyResource <- R6::R6Class(
       if (!is.null(relationship_types)) {
         params$relationship_types <- join_params(relationship_types)
       }
-      if (isTRUE(include_distance)) {
+      if (checkmate::assert_flag(include_distance)) {
         params$include_distance <- "true"
       }
-      if (isTRUE(include_paths)) {
+      if (checkmate::assert_flag(include_paths)) {
         params$include_paths <- "true"
       }
-      if (isTRUE(include_invalid)) {
+      if (checkmate::assert_flag(include_invalid)) {
         params$include_invalid <- "true"
       }
       if (!is.null(domain_ids)) {

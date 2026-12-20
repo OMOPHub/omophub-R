@@ -68,13 +68,13 @@ RelationshipsResource <- R6::R6Class(
           domain_ids
         }
       }
-      if (isTRUE(include_invalid)) {
+      if (checkmate::assert_flag(include_invalid)) {
         params$include_invalid <- "true"
       }
-      if (isTRUE(standard_only)) {
+      if (checkmate::assert_flag(standard_only)) {
         params$standard_only <- "true"
       }
-      if (isTRUE(include_reverse)) {
+      if (checkmate::assert_flag(include_reverse)) {
         params$include_reverse <- "true"
       }
       if (!is.null(vocab_release)) {

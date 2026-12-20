@@ -32,13 +32,13 @@ ConceptsResource <- R6::R6Class(
       concept_id <- validate_concept_id(concept_id)
 
       query <- list()
-      if (isTRUE(include_relationships)) {
+      if (checkmate::assert_flag(include_relationships)) {
         query$include_relationships <- "true"
       }
-      if (isTRUE(include_synonyms)) {
+      if (checkmate::assert_flag(include_synonyms)) {
         query$include_synonyms <- "true"
       }
-      if (isTRUE(include_hierarchy)) {
+      if (checkmate::assert_flag(include_hierarchy)) {
         query$include_hierarchy <- "true"
       }
       if (!is.null(vocab_release)) {
@@ -73,13 +73,13 @@ ConceptsResource <- R6::R6Class(
       checkmate::assert_string(concept_code, min.chars = 1)
 
       query <- list()
-      if (isTRUE(include_relationships)) {
+      if (checkmate::assert_flag(include_relationships)) {
         query$include_relationships <- "true"
       }
-      if (isTRUE(include_synonyms)) {
+      if (checkmate::assert_flag(include_synonyms)) {
         query$include_synonyms <- "true"
       }
-      if (isTRUE(include_hierarchy)) {
+      if (checkmate::assert_flag(include_hierarchy)) {
         query$include_hierarchy <- "true"
       }
       if (!is.null(vocab_release)) {
@@ -120,20 +120,20 @@ ConceptsResource <- R6::R6Class(
 
       body <- list(concept_ids = unname(as.list(as.integer(concept_ids))))
 
-      if (isTRUE(include_relationships)) {
+      if (checkmate::assert_flag(include_relationships)) {
         body$include_relationships <- TRUE
       }
-      if (isTRUE(include_synonyms)) {
+      if (checkmate::assert_flag(include_synonyms)) {
         body$include_synonyms <- TRUE
       }
-      if (isTRUE(include_mappings)) {
+      if (checkmate::assert_flag(include_mappings)) {
         body$include_mappings <- TRUE
       }
       if (!is.null(vocabulary_filter)) {
         checkmate::assert_character(vocabulary_filter, any.missing = FALSE)
         body$vocabulary_filter <- unname(as.list(vocabulary_filter))
       }
-      if (isTRUE(standard_only)) {
+      if (checkmate::assert_flag(standard_only)) {
         body$standard_only <- TRUE
       }
 
@@ -263,13 +263,13 @@ ConceptsResource <- R6::R6Class(
           domain_ids
         }
       }
-      if (isTRUE(include_invalid)) {
+      if (checkmate::assert_flag(include_invalid)) {
         params$include_invalid <- "true"
       }
-      if (isTRUE(standard_only)) {
+      if (checkmate::assert_flag(standard_only)) {
         params$standard_only <- "true"
       }
-      if (isTRUE(include_reverse)) {
+      if (checkmate::assert_flag(include_reverse)) {
         params$include_reverse <- "true"
       }
       if (!is.null(vocab_release)) {
@@ -331,8 +331,8 @@ ConceptsResource <- R6::R6Class(
         body$domain_ids <- unname(as.list(as.character(domain_ids)))
       }
 
-      body$standard_only <- isTRUE(standard_only)
-      body$include_invalid <- isTRUE(include_invalid)
+      body$standard_only <- checkmate::assert_flag(standard_only)
+      body$include_invalid <- checkmate::assert_flag(include_invalid)
       body$page <- as.integer(page)
       body$page_size <- as.integer(page_size)
 

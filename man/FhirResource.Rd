@@ -208,7 +208,7 @@ via semantic search if no coding resolves.
 \if{html}{\out{<div class="arguments">}}
 \describe{
 \item{\code{coding}}{A list of coding lists, each with \code{system}, \code{code},
-and optional \code{version} and \code{display}.
+and optional \code{version}, \code{display} and logical \code{user_selected} (or FHIR \code{userSelected}).
 Use \code{list()} with nonblank \code{text} for text-only resolution in legacy mode.}
 
 \item{\code{text}}{Optional CodeableConcept.text for semantic fallback.}

@@ -67,6 +67,8 @@ FhirResource <- R6::R6Class(
                        vocab_release = NULL,
                        include_meta = FALSE,
                        resolution_mode = NULL) {
+      checkmate::assert_flag(include_meta)
+      checkmate::assert_int(recommendations_limit, lower = 1, upper = 20, tol = 0)
       checkmate::assert_string(vocab_release, min.chars = 1, null.ok = TRUE)
       body <- compact_list(
         system = system,
@@ -79,11 +81,11 @@ FhirResource <- R6::R6Class(
         resolution_mode = resolution_mode,
         on_unmapped = on_unmapped
       )
-      if (isTRUE(include_recommendations)) {
+      if (checkmate::assert_flag(include_recommendations)) {
         body$include_recommendations <- TRUE
         body$recommendations_limit <- as.integer(recommendations_limit)
       }
-      if (isTRUE(include_quality)) {
+      if (checkmate::assert_flag(include_quality)) {
         body$include_quality <- TRUE
       }
 
@@ -131,7 +133,10 @@ FhirResource <- R6::R6Class(
                              vocab_release = NULL,
                              include_meta = FALSE,
                              resolution_mode = NULL) {
+      checkmate::assert_flag(include_meta)
+      checkmate::assert_int(recommendations_limit, lower = 1, upper = 20, tol = 0)
       checkmate::assert_string(vocab_release, min.chars = 1, null.ok = TRUE)
+      checkmate::assert_flag(as_tibble)
       stopifnot(is.list(codings), length(codings) >= 1, length(codings) <= 100)
       if (!all(vapply(codings, is.list, logical(1)))) {
         cli::cli_abort(c(
@@ -143,11 +148,11 @@ FhirResource <- R6::R6Class(
 
       body <- compact_list(codings = codings, vocab_release = vocab_release)
       if (!is.null(resource_type)) body$resource_type <- resource_type
-      if (isTRUE(include_recommendations)) {
+      if (checkmate::assert_flag(include_recommendations)) {
         body$include_recommendations <- TRUE
         body$recommendations_limit <- as.integer(recommendations_limit)
       }
-      if (isTRUE(include_quality)) body$include_quality <- TRUE
+      if (checkmate::assert_flag(include_quality)) body$include_quality <- TRUE
       if (!is.null(resolution_mode)) body$resolution_mode <- resolution_mode
       if (!is.null(on_unmapped)) body$on_unmapped <- on_unmapped
 
@@ -168,7 +173,7 @@ FhirResource <- R6::R6Class(
     #' via semantic search if no coding resolves.
     #'
     #' @param coding A list of coding lists, each with `system`, `code`,
-    #'   and optional `version` and `display`.
+    #'   and optional `version`, `display` and logical `user_selected` (or FHIR `userSelected`).
     #'   Use `list()` with nonblank `text` for text-only resolution in legacy mode.
     #' @param text Optional CodeableConcept.text for semantic fallback.
     #' @param resource_type FHIR resource type.
@@ -196,6 +201,8 @@ FhirResource <- R6::R6Class(
                                         include_meta = FALSE,
                                         resolution_mode = NULL,
                                         selection_policy = NULL) {
+      checkmate::assert_flag(include_meta)
+      checkmate::assert_int(recommendations_limit, lower = 1, upper = 20, tol = 0)
       checkmate::assert_string(vocab_release, min.chars = 1, null.ok = TRUE)
       checkmate::assert_string(text, null.ok = TRUE)
       has_text <- !is.null(text) && nzchar(trimws(text))
@@ -208,15 +215,16 @@ FhirResource <- R6::R6Class(
         ))
       }
 
+      coding <- lapply(coding, normalize_coding_selection)
       body <- compact_list(coding = coding, vocab_release = vocab_release)
       if (!is.null(selection_policy)) body$selection_policy <- selection_policy
       if (!is.null(text)) body$text <- text
       if (!is.null(resource_type)) body$resource_type <- resource_type
-      if (isTRUE(include_recommendations)) {
+      if (checkmate::assert_flag(include_recommendations)) {
         body$include_recommendations <- TRUE
         body$recommendations_limit <- as.integer(recommendations_limit)
       }
-      if (isTRUE(include_quality)) body$include_quality <- TRUE
+      if (checkmate::assert_flag(include_quality)) body$include_quality <- TRUE
       if (!is.null(resolution_mode)) body$resolution_mode <- resolution_mode
       if (!is.null(on_unmapped)) body$on_unmapped <- on_unmapped
 
@@ -454,4 +462,18 @@ fhir_resolve_batch <- function(client, ...) {
 #' @export
 fhir_resolve_codeable_concept <- function(client, ...) {
   client$fhir$resolve_codeable_concept(...)
+}
+
+# Preserve explicit FALSE when translating native FHIR JSON.
+normalize_coding_selection <- function(coding) {
+  native <- coding[["userSelected"]]
+  selected <- coding[["user_selected"]]
+  if (!is.null(native) && !is.null(selected) && !identical(native, selected)) {
+    cli::cli_abort("Conflicting {.field userSelected} and {.field user_selected} values.")
+  }
+  user_selected <- selected %||% native
+  if (!is.null(user_selected)) checkmate::assert_flag(user_selected)
+  coding[["userSelected"]] <- NULL
+  coding[["user_selected"]] <- user_selected
+  coding
 }
