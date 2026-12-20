@@ -107,7 +107,8 @@ FhirResource <- R6::R6Class(
     #' @param as_tibble Logical. When `TRUE`, returns a [tibble::tibble]
     #'   with one row per input coding and flat columns for the source
     #'   concept, standard concept, target CDM table, mapping type, and
-    #'   resolution status. The batch `summary` (total/resolved/failed)
+    #'   resolution status. The final columns give the IG `concept_map_id`
+    #'   and `mapping_note` when supplied. The batch `summary` (total/resolved/failed)
     #'   is attached as `attr(result, "summary")`. Default `FALSE`
     #'   keeps the legacy list-shaped return.
     #' @param vocab_release OMOP release alias, date or FHIR ID for this request.
@@ -301,7 +302,9 @@ fhir_batch_to_tibble <- function(result, codings) {
         mapping_type = NA_character_,
         similarity_score = NA_real_,
         status = "failed",
-        status_detail = error_to_string(item$error)
+        status_detail = error_to_string(item$error),
+        concept_map_id = NA_character_,
+        mapping_note = NA_character_
       ))
     }
 
@@ -342,7 +345,9 @@ fhir_batch_to_tibble <- function(result, codings) {
         "no standard concept (concept_id 0)"
       } else {
         NA_character_
-      }
+      },
+      concept_map_id = resolution[["concept_map_id"]] %||% NA_character_,
+      mapping_note = resolution[["mapping_note"]] %||% NA_character_
     )
   }
 

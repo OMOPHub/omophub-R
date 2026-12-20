@@ -309,7 +309,25 @@ For raw `CodeSystem/$lookup` responses, find `display` by name and read
 `valueString`. Keep repeated `property` entries. For `vocabulary-id` and
 `invalid-reason`, read `valueString` with `valueCode` as a fallback for older
 servers. For `valid-start-date` and `valid-end-date`, read `valueDateTime`
-with `valueDate` as a fallback.
+with `valueDate` as a fallback. For unified OMOP lookups, use the top-level
+`code`, `display` and `version` parameters. Server operators can enable
+`FHIR_OMOP_LOOKUP_PROFILE=clinical` at startup. Clients cannot select this
+profile. On that server an unfiltered response can omit `concept-id`,
+`concept-name` and nested coding versions. Request `property=*` for full
+detail. In R, pass `property = "*"` to `omophub_fhir_lookup_url()`.
+
+For raw FHIR responses, the SDK exports two helpers. Decode JSON as lists with `httr2::resp_body_json()`.
+
+- Pass one `ValueSet.expansion.contains` entry to `omophub_fhir_expansion_properties(entry)`
+  to read R4/R4B extensions and native R5 properties in the same format.
+- Pass one `ConceptMap/$translate` match parameter to `omophub_fhir_concept_map_reference(match)`
+  to read the map URL and optional version from `source` or `originMap`.
+  An IG map version such as `2.0.0` is separate from the target coding's OMOP
+  release such as `20240830`. A missing or ambiguous map returns
+  `NULL`.
+
+With `as_tibble = TRUE`, batch resolver results append `concept_map_id` and
+`mapping_note`. Both columns use `NA` when the service omits the field.
 
 **When to use which**: Use `client$fhir$resolve()` (or `fhir_resolve()`) when you want OMOP-enriched answers (standard concept, CDM target table, mapping quality). Use `omophub_fhir_url()` + `httr2` when you need raw FHIR responses for FHIR-native tooling.
 
