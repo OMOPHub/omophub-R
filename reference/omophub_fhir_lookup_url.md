@@ -9,7 +9,7 @@ historical releases.
 ## Usage
 
 ``` r
-omophub_fhir_lookup_url(system, code, version = "r4")
+omophub_fhir_lookup_url(system, code, version = "r4", property = NULL)
 ```
 
 ## Arguments
@@ -26,6 +26,10 @@ omophub_fhir_lookup_url(system, code, version = "r4")
 
   FHIR version prefix. One of `"r4"` (default), `"r4b"`, `"r5"`, or
   `"r6"`.
+
+- property:
+
+  Optional property names. Use `"*"` for all details.
 
 ## Value
 

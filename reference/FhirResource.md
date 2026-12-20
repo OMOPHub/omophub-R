@@ -201,9 +201,10 @@ reject the entire batch.
   [tibble::tibble](https://tibble.tidyverse.org/reference/tibble.html)
   with one row per input coding and flat columns for the source concept,
   standard concept, target CDM table, mapping type, and resolution
-  status. The batch `summary` (total/resolved/failed) is attached as
-  `attr(result, "summary")`. Default `FALSE` keeps the legacy
-  list-shaped return.
+  status. The final columns give the IG `concept_map_id` and
+  `mapping_note` when supplied. The batch `summary`
+  (total/resolved/failed) is attached as `attr(result, "summary")`.
+  Default `FALSE` keeps the legacy list-shaped return.
 
 - `vocab_release`:
 

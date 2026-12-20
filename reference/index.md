@@ -29,6 +29,10 @@ external FHIR client libraries.
   : OMOPHub FHIR Terminology Service URL
 - [`omophub_fhir_lookup_url()`](https://omophub.github.io/omophub-R/reference/omophub_fhir_lookup_url.md)
   : Build a FHIR CodeSystem lookup URL
+- [`omophub_fhir_expansion_properties()`](https://omophub.github.io/omophub-R/reference/omophub_fhir_expansion_properties.md)
+  : Read properties of a FHIR expansion entry
+- [`omophub_fhir_concept_map_reference()`](https://omophub.github.io/omophub-R/reference/omophub_fhir_concept_map_reference.md)
+  : Read the source ConceptMap of a FHIR translation
 
 ## Response Classes
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## omophub (development version)
+
+- Use
+  [`omophub_fhir_expansion_properties()`](https://omophub.github.io/omophub-R/reference/omophub_fhir_expansion_properties.md)
+  to read R4/R4B expansion extensions and R5 properties with their
+  original value types.
+- Use
+  [`omophub_fhir_concept_map_reference()`](https://omophub.github.io/omophub-R/reference/omophub_fhir_concept_map_reference.md)
+  to extract a translation’s map URL and optional map version
+  independently of the vocabulary release.
+- [`omophub_fhir_lookup_url()`](https://omophub.github.io/omophub-R/reference/omophub_fhir_lookup_url.md)
+  accepts one or more property names. Pass `property = "*"` to request
+  full details.
+- Batch resolver tibbles append `concept_map_id` and `mapping_note`.
+  Missing values and failed rows use `NA`.
+
 ## omophub 1.10.0
 
 ### New Features

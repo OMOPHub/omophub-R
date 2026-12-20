@@ -230,7 +230,8 @@ Takes precedence over the client default <code>vocab_version</code>.</p></dd>
 <dd><p>Logical. When <code>TRUE</code>, returns a <a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble::tibble</a>
 with one row per input coding and flat columns for the source
 concept, standard concept, target CDM table, mapping type, and
-resolution status. The batch <code>summary</code> (total/resolved/failed)
+resolution status. The final columns give the IG <code>concept_map_id</code>
+and <code>mapping_note</code> when supplied. The batch <code>summary</code> (total/resolved/failed)
 is attached as <code>attr(result, "summary")</code>. Default <code>FALSE</code>
 keeps the legacy list-shaped return.</p></dd>
 
