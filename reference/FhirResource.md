@@ -251,9 +251,9 @@ coding resolves.
 - `coding`:
 
   A list of coding lists, each with `system`, `code`, and optional
-  `version` and `display`. Use
-  [`list()`](https://rdrr.io/r/base/list.html) with nonblank `text` for
-  text-only resolution in legacy mode.
+  `version`, `display` and logical `user_selected` (or FHIR
+  `userSelected`). Use [`list()`](https://rdrr.io/r/base/list.html) with
+  nonblank `text` for text-only resolution in legacy mode.
 
 - `text`:
 

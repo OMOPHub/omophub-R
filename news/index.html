@@ -37,11 +37,12 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="omophub-development-version">omophub (development version)<a class="anchor" aria-label="anchor" href="#omophub-development-version"></a></h2>
-<ul><li>Use <code><a href="../reference/omophub_fhir_expansion_properties.html">omophub_fhir_expansion_properties()</a></code> to read R4/R4B expansion extensions and R5 properties with their original value types.</li>
-<li>Use <code><a href="../reference/omophub_fhir_concept_map_reference.html">omophub_fhir_concept_map_reference()</a></code> to extract a translation’s map URL and optional map version independently of the vocabulary release.</li>
-<li>
-<code><a href="../reference/omophub_fhir_lookup_url.html">omophub_fhir_lookup_url()</a></code> accepts one or more property names. Pass <code>property = "*"</code> to request full details.</li>
-<li>Batch resolver tibbles append <code>concept_map_id</code> and <code>mapping_note</code>. Missing values and failed rows use <code>NA</code>.</li>
+<ul><li><p>Use logical flags for resource requests. Invalid flags and fractional FHIR recommendation limits now fail before a request is sent.</p></li>
+<li><p>CodeableConcept resolution preserves FHIR <code>userSelected</code>. Semantic search accepts <code>standard_concept = "N"</code> for non-standard concepts.</p></li>
+<li><p>Use <code><a href="../reference/omophub_fhir_expansion_properties.html">omophub_fhir_expansion_properties()</a></code> to read R4/R4B expansion extensions and R5 properties with their original value types.</p></li>
+<li><p>Use <code><a href="../reference/omophub_fhir_concept_map_reference.html">omophub_fhir_concept_map_reference()</a></code> to extract a translation’s map URL and optional map version independently of the vocabulary release.</p></li>
+<li><p><code><a href="../reference/omophub_fhir_lookup_url.html">omophub_fhir_lookup_url()</a></code> accepts one or more property names. Pass <code>property = "*"</code> to request full details.</p></li>
+<li><p>Batch resolver tibbles append <code>concept_map_id</code> and <code>mapping_note</code>. Missing values and failed rows use <code>NA</code>.</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.10.0" id="omophub-1100">omophub 1.10.0<a class="anchor" aria-label="anchor" href="#omophub-1100"></a></h2>

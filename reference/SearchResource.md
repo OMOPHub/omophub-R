@@ -340,7 +340,7 @@ Semantic concept search using neural embeddings.
 
 - `standard_concept`:
 
-  Filter by standard concept ('S' or 'C').
+  Filter by standard concept ('S', 'C', or 'N').
 
 - `concept_class_id`:
 
@@ -394,7 +394,7 @@ Fetch all semantic search results with automatic pagination.
 
 - `standard_concept`:
 
-  Filter by standard concept ('S' or 'C').
+  Filter by standard concept ('S', 'C', or 'N').
 
 - `concept_class_id`:
 
