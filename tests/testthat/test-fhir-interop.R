@@ -68,6 +68,8 @@ test_that("match references keep map versions separate from target editions", {
     expect_identical(read_ref(coding, versioned), list(url = url, version = "2.0.0"))
     fragment <- list(name = name, valueCanonical = paste0(url, "|2.0.0#group"))
     expect_identical(read_ref(fragment), list(url = paste0(url, "#group"), version = "2.0.0"))
+    expect_identical(read_ref(list(name = name, valueCanonical = "#map")), list(url = "#map"))
+    expect_null(read_ref(list(name = name, valueCanonical = "#")))
     expect_identical(read_ref(bare), list(url = url))
     expect_identical(read_ref(list(name = name, valueCanonical = paste0(url, "|20240830"))),
                      list(url = url, version = "20240830"))

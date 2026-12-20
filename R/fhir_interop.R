@@ -106,6 +106,7 @@ omophub_fhir_concept_map_reference <- function(match) {
   if (length(refs) != 1L) return(NULL)
   ref <- refs[[1L]][["valueUri"]] %||% refs[[1L]][["valueCanonical"]]
   if (!checkmate::test_string(ref)) return(NULL)
+  if (grepl("^#[^|#[:space:]]+$", ref)) return(list(url = ref))
   pattern <- "^([^|#[:space:]]+)([|]([^|#[:space:]]+))?(#[^|#[:space:]]+)?$"
   fields <- regmatches(ref, regexec(pattern, ref))[[1L]]
   if (!length(fields)) return(NULL)
