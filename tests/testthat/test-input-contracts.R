@@ -5,6 +5,10 @@ test_that("invalid options fail before dispatch", {
   expect_error(fhir$resolve(display = "test", include_quality = "true"), "include_quality")
   expect_error(fhir$resolve_batch(coding, include_recommendations = "false"), "include_recommendations")
   for (limit in list(0, 2.9, 21, NA)) {
+    expect_error(fhir$resolve(display = "test", include_recommendations = TRUE,
+                              recommendations_limit = limit), "recommendations_limit")
+    expect_error(fhir$resolve_batch(coding, include_recommendations = TRUE,
+                                    recommendations_limit = limit), "recommendations_limit")
     expect_error(fhir$resolve_codeable_concept(coding, include_recommendations = TRUE,
                                               recommendations_limit = limit), "recommendations_limit")
   }
