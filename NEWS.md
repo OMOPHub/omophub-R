@@ -1,5 +1,10 @@
 # omophub (development version)
 
+* Use logical flags for resource requests. Invalid flags and fractional FHIR
+  recommendation limits now fail before a request is sent.
+* CodeableConcept resolution preserves FHIR `userSelected`. Semantic search
+  accepts `standard_concept = "N"` for non-standard concepts.
+
 * Use `omophub_fhir_expansion_properties()` to read R4/R4B expansion
   extensions and R5 properties with their original value types.
 * Use `omophub_fhir_concept_map_reference()` to extract a translation's

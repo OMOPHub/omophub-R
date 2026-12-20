@@ -66,16 +66,16 @@ SearchResource <- R6::R6Class(
       if (!is.null(standard_concept)) {
         params$standard_concept <- standard_concept
       }
-      if (isTRUE(include_synonyms)) {
+      if (checkmate::assert_flag(include_synonyms)) {
         params$include_synonyms <- "true"
       }
-      if (isTRUE(include_invalid)) {
+      if (checkmate::assert_flag(include_invalid)) {
         params$include_invalid <- "true"
       }
       if (!is.null(min_score)) {
         params$min_score <- min_score
       }
-      if (isTRUE(exact_match)) {
+      if (checkmate::assert_flag(exact_match)) {
         params$exact_match <- "true"
       }
       if (!is.null(sort_by)) {
@@ -175,10 +175,10 @@ SearchResource <- R6::R6Class(
       if (!is.null(concept_class_ids)) {
         body$concept_class_ids <- as.character(concept_class_ids)
       }
-      if (isTRUE(standard_concepts_only)) {
+      if (checkmate::assert_flag(standard_concepts_only)) {
         body$standard_concepts_only <- TRUE
       }
-      if (isTRUE(include_invalid)) {
+      if (checkmate::assert_flag(include_invalid)) {
         body$include_invalid <- TRUE
       }
       if (!is.null(relationship_filters)) {
@@ -253,7 +253,7 @@ SearchResource <- R6::R6Class(
     #' @param query Natural language search query (required).
     #' @param vocabulary_ids Filter by vocabulary IDs.
     #' @param domain_ids Filter by domain IDs.
-    #' @param standard_concept Filter by standard concept ('S' or 'C').
+    #' @param standard_concept Filter by standard concept ('S', 'C', or 'N').
     #' @param concept_class_id Filter by concept class ID.
     #' @param threshold Minimum similarity threshold (0.0-1.0, default 0.5).
     #' @param page Page number (1-based). Default 1.
@@ -284,7 +284,7 @@ SearchResource <- R6::R6Class(
         params$domain_ids <- join_params(domain_ids)
       }
       if (!is.null(standard_concept)) {
-        checkmate::assert_choice(standard_concept, c("S", "C"))
+        checkmate::assert_choice(standard_concept, c("S", "C", "N"))
         params$standard_concept <- standard_concept
       }
       if (!is.null(concept_class_id)) {
@@ -304,7 +304,7 @@ SearchResource <- R6::R6Class(
     #' @param query Natural language search query (required).
     #' @param vocabulary_ids Filter by vocabulary IDs.
     #' @param domain_ids Filter by domain IDs.
-    #' @param standard_concept Filter by standard concept ('S' or 'C').
+    #' @param standard_concept Filter by standard concept ('S', 'C', or 'N').
     #' @param concept_class_id Filter by concept class ID.
     #' @param threshold Minimum similarity threshold (0.0-1.0).
     #' @param page_size Results per page. Default 100.
@@ -510,16 +510,16 @@ SearchResource <- R6::R6Class(
         body$standard_concept <- standard_concept
       }
       if (!is.null(include_invalid)) {
-        body$include_invalid <- include_invalid
+        body$include_invalid <- checkmate::assert_flag(include_invalid)
       }
       if (!is.null(include_scores)) {
-        body$include_scores <- include_scores
+        body$include_scores <- checkmate::assert_flag(include_scores)
       }
       if (!is.null(include_explanations)) {
-        body$include_explanations <- include_explanations
+        body$include_explanations <- checkmate::assert_flag(include_explanations)
       }
       if (!is.null(exclude_self)) {
-        body$exclude_self <- exclude_self
+        body$exclude_self <- checkmate::assert_flag(exclude_self)
       }
 
       perform_post(

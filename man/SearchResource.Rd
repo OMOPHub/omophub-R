@@ -268,7 +268,7 @@ Semantic concept search using neural embeddings.
 
 \item{\code{domain_ids}}{Filter by domain IDs.}
 
-\item{\code{standard_concept}}{Filter by standard concept ('S' or 'C').}
+\item{\code{standard_concept}}{Filter by standard concept ('S', 'C', or 'N').}
 
 \item{\code{concept_class_id}}{Filter by concept class ID.}
 
@@ -309,7 +309,7 @@ Fetch all semantic search results with automatic pagination.
 
 \item{\code{domain_ids}}{Filter by domain IDs.}
 
-\item{\code{standard_concept}}{Filter by standard concept ('S' or 'C').}
+\item{\code{standard_concept}}{Filter by standard concept ('S', 'C', or 'N').}
 
 \item{\code{concept_class_id}}{Filter by concept class ID.}
 

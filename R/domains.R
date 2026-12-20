@@ -23,7 +23,7 @@ DomainsResource <- R6::R6Class(
     list = function(include_stats = FALSE) {
       params <- list()
 
-      if (isTRUE(include_stats)) {
+      if (checkmate::assert_flag(include_stats)) {
         params$include_stats <- "true"
       }
 
@@ -58,10 +58,10 @@ DomainsResource <- R6::R6Class(
       if (!is.null(vocabulary_ids)) {
         params$vocabulary_ids <- join_params(vocabulary_ids)
       }
-      if (isTRUE(standard_only)) {
+      if (checkmate::assert_flag(standard_only)) {
         params$standard_only <- "true"
       }
-      if (isTRUE(include_invalid)) {
+      if (checkmate::assert_flag(include_invalid)) {
         params$include_invalid <- "true"
       }
 

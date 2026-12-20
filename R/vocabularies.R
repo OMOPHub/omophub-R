@@ -40,10 +40,10 @@ VocabulariesResource <- R6::R6Class(
         page_size = pag$page_size
       )
 
-      if (isTRUE(include_stats)) {
+      if (checkmate::assert_flag(include_stats)) {
         params$include_stats <- "true"
       }
-      if (isTRUE(include_inactive)) {
+      if (checkmate::assert_flag(include_inactive)) {
         params$include_inactive <- "true"
       }
 
@@ -154,13 +154,13 @@ VocabulariesResource <- R6::R6Class(
       if (!is.null(search)) {
         params$search <- search
       }
-      if (isTRUE(include_invalid)) {
+      if (checkmate::assert_flag(include_invalid)) {
         params$include_invalid <- "true"
       }
-      if (isTRUE(include_relationships)) {
+      if (checkmate::assert_flag(include_relationships)) {
         params$include_relationships <- "true"
       }
-      if (isTRUE(include_synonyms)) {
+      if (checkmate::assert_flag(include_synonyms)) {
         params$include_synonyms <- "true"
       }
 
