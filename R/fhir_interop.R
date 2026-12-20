@@ -105,11 +105,11 @@ omophub_fhir_concept_map_reference <- function(match) {
   }, match[["part"]])
   if (length(refs) != 1L) return(NULL)
   ref <- refs[[1L]][["valueUri"]] %||% refs[[1L]][["valueCanonical"]]
-  if (!checkmate::test_string(ref) || !grepl("^[^|[:space:]]+([|][^|[:space:]]+)?$", ref)) {
-    return(NULL)
-  }
-  fields <- strsplit(ref, "|", fixed = TRUE)[[1L]]
-  result <- list(url = fields[1L])
-  if (length(fields) == 2L) result$version <- fields[2L]
+  if (!checkmate::test_string(ref)) return(NULL)
+  pattern <- "^([^|#[:space:]]+)([|]([^|#[:space:]]+))?(#[^|#[:space:]]+)?$"
+  fields <- regmatches(ref, regexec(pattern, ref))[[1L]]
+  if (!length(fields)) return(NULL)
+  result <- list(url = paste0(fields[2L], fields[5L]))
+  if (nzchar(fields[4L])) result$version <- fields[4L]
   result
 }
