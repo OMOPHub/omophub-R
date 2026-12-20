@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">omophub</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,14 +36,22 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="omophub-development-version">omophub (development version)<a class="anchor" aria-label="anchor" href="#omophub-development-version"></a></h2>
-<ul><li><p>Use logical flags for resource requests. Invalid flags and fractional FHIR recommendation limits now fail before a request is sent.</p></li>
-<li><p>CodeableConcept resolution preserves FHIR <code>userSelected</code>. Semantic search accepts <code>standard_concept = "N"</code> for non-standard concepts.</p></li>
-<li><p>Use <code><a href="../reference/omophub_fhir_expansion_properties.html">omophub_fhir_expansion_properties()</a></code> to read R4/R4B expansion extensions and R5 properties with their original value types.</p></li>
-<li><p>Use <code><a href="../reference/omophub_fhir_concept_map_reference.html">omophub_fhir_concept_map_reference()</a></code> to extract a translation’s map URL and optional map version independently of the vocabulary release.</p></li>
-<li><p><code><a href="../reference/omophub_fhir_lookup_url.html">omophub_fhir_lookup_url()</a></code> accepts one or more property names. Pass <code>property = "*"</code> to request full details.</p></li>
-<li><p>Batch resolver tibbles append <code>concept_map_id</code> and <code>mapping_note</code>. Missing values and failed rows use <code>NA</code>.</p></li>
+<h2 class="pkg-version" data-toc-text="1.11.0" id="omophub-1110">omophub 1.11.0<a class="anchor" aria-label="anchor" href="#omophub-1110"></a></h2>
+<div class="section level3">
+<h3 id="new-features-1-11-0">New Features<a class="anchor" aria-label="anchor" href="#new-features-1-11-0"></a></h3>
+<ul><li>Semantic search accepts <code>standard_concept = "N"</code> for non-standard concepts.</li>
+<li>Use <code><a href="../reference/omophub_fhir_expansion_properties.html">omophub_fhir_expansion_properties()</a></code> to read R4/R4B expansion extensions and R5 properties with their original value types.</li>
+<li>Use <code><a href="../reference/omophub_fhir_concept_map_reference.html">omophub_fhir_concept_map_reference()</a></code> to extract a translation’s map URL and optional map version independently of the vocabulary release.</li>
+<li>
+<code><a href="../reference/omophub_fhir_lookup_url.html">omophub_fhir_lookup_url()</a></code> accepts one or more property names. Pass <code>property = "*"</code> to request full details.</li>
+<li>Batch resolver tibbles append <code>concept_map_id</code> and <code>mapping_note</code>. Missing values and failed rows use <code>NA</code>.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-11-0">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-11-0"></a></h3>
+<ul><li>Use logical flags for resource requests. Invalid flags now fail before a request is sent. All three FHIR resolvers require an integer from 1 to 20 for <code>recommendations_limit</code>.</li>
+<li>CodeableConcept resolution accepts FHIR <code>userSelected</code> as an alias for <code>user_selected</code>, preserves explicit <code>FALSE</code> and rejects conflicting values.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.10.0" id="omophub-1100">omophub 1.10.0<a class="anchor" aria-label="anchor" href="#omophub-1100"></a></h2>
 <div class="section level3">

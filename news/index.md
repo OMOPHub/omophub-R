@@ -1,29 +1,33 @@
 # Changelog
 
-## omophub (development version)
+## omophub 1.11.0
 
-- Use logical flags for resource requests. Invalid flags and fractional
-  FHIR recommendation limits now fail before a request is sent.
+### New Features
 
-- CodeableConcept resolution preserves FHIR `userSelected`. Semantic
-  search accepts `standard_concept = "N"` for non-standard concepts.
-
+- Semantic search accepts `standard_concept = "N"` for non-standard
+  concepts.
 - Use
   [`omophub_fhir_expansion_properties()`](https://omophub.github.io/omophub-R/reference/omophub_fhir_expansion_properties.md)
   to read R4/R4B expansion extensions and R5 properties with their
   original value types.
-
 - Use
   [`omophub_fhir_concept_map_reference()`](https://omophub.github.io/omophub-R/reference/omophub_fhir_concept_map_reference.md)
   to extract a translation’s map URL and optional map version
   independently of the vocabulary release.
-
 - [`omophub_fhir_lookup_url()`](https://omophub.github.io/omophub-R/reference/omophub_fhir_lookup_url.md)
   accepts one or more property names. Pass `property = "*"` to request
   full details.
-
 - Batch resolver tibbles append `concept_map_id` and `mapping_note`.
   Missing values and failed rows use `NA`.
+
+### Bug Fixes
+
+- Use logical flags for resource requests. Invalid flags now fail before
+  a request is sent. All three FHIR resolvers require an integer from 1
+  to 20 for `recommendations_limit`.
+- CodeableConcept resolution accepts FHIR `userSelected` as an alias for
+  `user_selected`, preserves explicit `FALSE` and rejects conflicting
+  values.
 
 ## omophub 1.10.0
 
