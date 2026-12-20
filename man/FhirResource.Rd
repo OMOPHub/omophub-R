@@ -163,7 +163,8 @@ Unresolved items are reported inline. An incompatible Coding.version can reject 
 \item{\code{as_tibble}}{Logical. When \code{TRUE}, returns a \link[tibble:tibble]{tibble::tibble}
 with one row per input coding and flat columns for the source
 concept, standard concept, target CDM table, mapping type, and
-resolution status. The batch \code{summary} (total/resolved/failed)
+resolution status. The final columns give the IG \code{concept_map_id}
+and \code{mapping_note} when supplied. The batch \code{summary} (total/resolved/failed)
 is attached as \code{attr(result, "summary")}. Default \code{FALSE}
 keeps the legacy list-shaped return.}
 

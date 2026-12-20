@@ -812,3 +812,19 @@ test_that("text-only CodeableConcept input requires nonblank text and sends an e
   expect_equal(seen$coding, list())
   expect_equal(seen$text, "example")
 })
+
+test_that("batch tables retain administrative mapping provenance and release metadata", {
+  admin <- mock_fhir_resolution()
+  admin$resolution$source_concept$concept_id <- 0L
+  admin$resolution$concept_map_id <- "EncounterAdmitSource"
+  admin$resolution$mapping_note <- "Check visit context"
+  meta <- list(vocab_release = "2024.2", omop_version = "20240830")
+  rows <- fhir_batch_to_tibble(
+    list(results = list(admin, mock_fhir_resolution(), list(error = "missing")), meta = meta),
+    list(list(code = "emd"), list(code = "44054006"), list(code = "missing"))
+  )
+  expect_identical(rows$concept_map_id, c("EncounterAdmitSource", NA_character_, NA_character_))
+  expect_identical(rows$mapping_note, c("Check visit context", NA_character_, NA_character_))
+  expect_identical(rows$status, c("resolved", "resolved", "failed"))
+  expect_identical(attr(rows, "meta"), meta)
+})

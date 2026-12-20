@@ -4,7 +4,7 @@
 \alias{omophub_fhir_lookup_url}
 \title{Build a FHIR CodeSystem lookup URL}
 \usage{
-omophub_fhir_lookup_url(system, code, version = "r4")
+omophub_fhir_lookup_url(system, code, version = "r4", property = NULL)
 }
 \arguments{
 \item{system}{FHIR code system URI.}
@@ -13,6 +13,8 @@ omophub_fhir_lookup_url(system, code, version = "r4")
 
 \item{version}{FHIR version prefix. One of \code{"r4"} (default),
 \code{"r4b"}, \code{"r5"}, or \code{"r6"}.}
+
+\item{property}{Optional property names. Use \code{"*"} for all details.}
 }
 \value{
 A URL for a GET request to \verb{CodeSystem/$lookup}.
